@@ -2670,7 +2670,7 @@ body.tela-dificuldade .quiz-panel {
         radial-gradient(circle at 72% 45%, rgba(241,196,15,.20), transparent 24%),
         linear-gradient(90deg, rgba(0,0,0,.26) 0%, rgba(0,0,0,.14) 42%, rgba(0,0,0,.70) 100%),
         linear-gradient(180deg, rgba(0,0,0,.20), rgba(0,0,0,.72)),
-        url('./tela-avanco-cbjr.png') center center / cover no-repeat !important;
+        url('./tela-avanco-cbjr.jpg') center center / cover no-repeat !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
@@ -2915,7 +2915,7 @@ body.tela-dificuldade .quiz-panel {
       background:
         linear-gradient(90deg, rgba(0,0,0,.34) 0%, rgba(0,0,0,.16) 42%, rgba(0,0,0,.26) 100%),
         linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.18) 48%, rgba(0,0,0,.70) 100%),
-        url('./tela-avanco-cbjr.png') center center / cover no-repeat !important;
+        url('./tela-avanco-cbjr.jpg') center center / cover no-repeat !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
@@ -6730,7 +6730,9 @@ body.tela-pergunta .answer-btn {
     }
 
     function buildCharlibrianoPool() {
-      const all = state.levels.flatMap(level => level.perguntas || []);
+      // Alternativas embaralhadas a cada volta: sem isso dava para decorar a posição da resposta.
+      const all = state.levels.flatMap(level => level.perguntas || [])
+        .map(question => ({ ...question, opcoes: shuffleArray(question.opcoes) }));
       return shuffleArray(all);
     }
 
@@ -10024,7 +10026,7 @@ body.tela-pergunta .answer-btn.wrong {
   html body.tela-pergunta {
     background-image:
       linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.55) 40%, rgba(0,0,0,.86) 100%),
-      url('./radio-bg.png') !important;
+      url('./radio-bg.jpg') !important;
     background-repeat: no-repeat !important;
     background-size: cover !important;
     background-position: center center !important;
