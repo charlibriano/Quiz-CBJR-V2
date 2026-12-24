@@ -1,5 +1,7 @@
 /* Visual "noite de show": fontes e menu de baixo, comuns às páginas repaginadas. */
-@font-face { font-family: 'Elektrix'; font-display: swap; src: url('./Elektrix-Bold.woff2') format('woff2'), url('./Elektrix-Bold.woff') format('woff'); }
+@font-face { font-family: 'Elektrix'; font-display: swap; src: url('./Elektrix-Bold.woff2') format('woff2'), url('./Elektrix-Bold.woff') format('woff'); 
+  /* só os sinais que a fonte desenha de verdade: os que faltam (º, ª...) vêm da fonte reserva em vez de sumir */
+  unicode-range: U+20-5B, U+5D, U+5F-7B, U+7D, U+A0-A9, U+AB, U+AD-B0, U+B2-B9, U+BB-F6, U+F8-FF, U+152-153, U+160-161, U+178, U+192, U+2C6, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2122, U+2212, U+2219; }
 @font-face { font-family: 'Barlow Condensed'; font-weight: 500; font-display: swap; src: url('./BarlowCondensed-500.woff2') format('woff2'); }
 @font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url('./BarlowCondensed-700.woff2') format('woff2'); }
 .nh-nav { display: none; }

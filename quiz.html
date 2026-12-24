@@ -30,6 +30,7 @@
     })();
   </script>
   <link rel="preload" href="./Elektrix-Bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./show.css" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
 
@@ -43,7 +44,7 @@
     gtag('config', 'G-1JCN94Y3P0');
   </script>
 
-  <style>
+  <style media="(min-width: 821px)">
     @font-face {
       font-family: 'Elektrix';
       src: url('./Elektrix-Bold.woff2') format('woff2'),
@@ -5450,7 +5451,7 @@ body.tela-pergunta .answer-btn {
 
   </style>
 
-  <style id="ajuste-final-felipe-resumo-quiz">
+  <style media="(min-width: 821px)" id="ajuste-final-felipe-resumo-quiz">
     #resultOverlay #resultText .final-stats {
       display: inline-block;
       text-align: left;
@@ -5540,7 +5541,9 @@ body.tela-pergunta .answer-btn {
 
     <div class="topbar-center">
       <div class="mode-pill">Modo Quiz</div>
+      <div id="qzTrilha" class="qz-trilha" role="img"></div>
     </div>
+    <div id="qzVidas" class="qz-vidas" role="img"></div>
 
     <div class="topbar-actions">
       <button id="charlibrianoQuizBadge" type="button" style="display:none;border:1px solid rgba(241,196,15,.55);border-radius:999px;background:rgba(241,196,15,.10);color:#f1c40f;font-weight:900;font-size:.78rem;padding:6px 12px;cursor:pointer;font-family:inherit;white-space:nowrap;">🎸 <span id="charlibrianoQuizBadgeRecord"></span></button>
@@ -6290,18 +6293,31 @@ body.tela-pergunta .answer-btn {
       }, delay);
     }
 
+    // Celular: curiosidade comprida diminui a letra até caber no papel.
+    function caberNoPapel(el) {
+      el.style.fontSize = '';
+      for (let px = parseFloat(getComputedStyle(el).fontSize); el.scrollHeight > el.clientHeight + 1 && px > 14; ) {
+        px -= 1;
+        el.style.fontSize = px + 'px';
+      }
+    }
+
     function showCorrectFeedback(curiosity) {
       const msg = curiosity || 'Mandou bem nessa.';
       showChoraoBalloon(msg);
-      if (window.innerWidth <= 760 && els.feedbackBox) {
+      els.feedbackBox?.classList.add('certo');
+      if (window.innerWidth <= 820 && els.feedbackBox) {
         els.feedbackBox.innerHTML =
           '<strong>Você acertou!</strong>' +
           '<span class="cbjr-curiosity-body">' + escapeHtml(msg) + '</span>';
         els.feedbackBox.classList.add('show');
+        caberNoPapel(els.feedbackBox);
       }
     }
 
     function showWrongFeedback(settings) {
+      els.feedbackBox.classList.remove('certo');
+      els.feedbackBox.style.fontSize = '';
       hideChoraoBalloon();
 
       // No Charlibriano é sempre um erro só — a contagem de vidas da campanha não se aplica
@@ -6666,7 +6682,28 @@ body.tela-pergunta .answer-btn {
       }, 420);
     }
 
+    // Celular: uma barrinha por pergunta do nível e uma palheta por vida.
+    function desenharPlacar() {
+      const trilha = document.getElementById('qzTrilha'), vidas = document.getElementById('qzVidas');
+      if (!trilha || !vidas) return;
+      if (state.charlibriano.active) {
+        const n = state.charlibriano.streak;
+        trilha.innerHTML = n ? `<b>${n} ${n === 1 ? 'seguida' : 'seguidas'}</b>` : '<b>Um erro e acabou</b>';
+        trilha.setAttribute('aria-label', `Modo Charlibriano, ${n} seguidas`);
+        vidas.innerHTML = ''; vidas.removeAttribute('aria-label');
+        return;
+      }
+      const cheio = state.currentQuestions.length || 0, total = TRIAL_MODE ? Math.min(3, cheio) : cheio;
+      const atual = Math.min(state.currentQuestionIndex, Math.max(0, total - 1));
+      trilha.innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < atual ? 'feita' : i === atual ? 'atual' : ''}"></i>`).join('');
+      trilha.setAttribute('aria-label', `Pergunta ${atual + 1} de ${total}`);
+      const max = (difficultySettings[state.difficulty] || difficultySettings.normal).maxWrong, tem = Math.max(0, max - state.wrongs);
+      vidas.innerHTML = Array.from({ length: max }, (_, i) => `<svg class="${i < tem ? '' : 'perdida'}" viewBox="0 0 20 22" aria-hidden="true"><path d="M2 3C6 0 14 0 18 3c2 6-5 18-8 18S0 9 2 3Z"/></svg>`).join('');
+      vidas.setAttribute('aria-label', `${tem} ${tem === 1 ? 'vida' : 'vidas'}`);
+    }
+
     function updateHud() {
+      desenharPlacar();
       if (state.charlibriano.active) {
         els.hudPergunta.textContent = `${state.charlibriano.streak} 🔥`;
         els.hudPontos.textContent = state.score;
@@ -6965,12 +7002,16 @@ body.tela-pergunta .answer-btn {
         toggle.type = 'button';
         toggle.className = 'q-player-toggle';
         toggle.title = 'Fixar ou recolher player';
+        toggle.setAttribute('aria-label', 'Abrir ou recolher os controles da música');
+        toggle.setAttribute('aria-expanded', 'false');
         toggle.textContent = '↓';
         qPlayer.wrapper.appendChild(toggle);
 
         toggle.addEventListener('click', (event) => {
           event.stopPropagation();
           qState.pinnedOpen = !qState.pinnedOpen;
+          qPlayer.wrapper.classList.toggle('is-pinned', qState.pinnedOpen);
+          toggle.setAttribute('aria-expanded', String(qState.pinnedOpen));
           if (qState.pinnedOpen) {
             expandSmartPlayer();
             toggle.textContent = '↓';
@@ -7245,6 +7286,7 @@ body.tela-pergunta .answer-btn {
   }
 
   function fitQuestion(){
+    if (window.innerWidth <= 820) return; // no celular o tamanho é todo do CSS
     if (!document.body.classList.contains('tela-pergunta')) return;
     const txt = plainText(questionEl);
     if (!txt) return;
@@ -7320,6 +7362,7 @@ body.tela-pergunta .answer-btn {
   }
 
   function fitPixelPerfect(){
+    if (window.innerWidth <= 820) return; // no celular o tamanho é todo do CSS
     if (!document.body.classList.contains('tela-pergunta')) return;
     const q = document.querySelector('.question-text');
     const answers = document.querySelector('.answers-grid');
@@ -7388,7 +7431,7 @@ body.tela-pergunta .answer-btn {
 
 
 
-<style id="correcao-definitiva-so-pergunta-respostas-felipe">
+<style media="(min-width: 821px)" id="correcao-definitiva-so-pergunta-respostas-felipe">
 /* =============================================================
    CORREÇÃO DEFINITIVA FELIPE — SOMENTE TELA DE PERGUNTAS
    Objetivo: usar melhor o espaço branco, subir o bloco da pergunta
@@ -7485,7 +7528,7 @@ body.tela-pergunta .answer-btn {
 </style>
 
 
-<style id="fix-player-esquerda-felipe">
+<style media="(min-width: 821px)" id="fix-player-esquerda-felipe">
 /* =============================================================
    CORREÇÃO FELIPE — PLAYER FIXO NO LADO ESQUERDO
    Mantém o layout aprovado, animações e lógica. Só trava o player
@@ -7622,7 +7665,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
 
 
 
-<style id="correcao-funcional-powerups-felipe">
+<style media="(min-width: 821px)" id="correcao-funcional-powerups-felipe">
   /* Correção funcional: 50/50 remove duas erradas; Pular mostra contador separado. */
   body.tela-pergunta .topbar-actions {
     display: flex !important;
@@ -7661,7 +7704,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
 
 
 <!-- CBJR PERFIL GOOGLE ÚNICO — sem tela de login nas páginas internas -->
-<style id="cbjr-auth-profile-style">
+<style media="(min-width: 821px)" id="cbjr-auth-profile-style">
   .cbjr-auth-profile {
     position: fixed; top: 18px; right: 18px; z-index: 5000;
     display: none; font-family: Inter, Arial, Helvetica, sans-serif;
@@ -8218,7 +8261,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
 </script>
 <!-- /CBJR POP-UP DE CONQUISTA DESBLOQUEADA -->
 
-<style id="cbjr-mobile-final">
+<style media="(min-width: 821px)" id="cbjr-mobile-final">
 /*
  * CBJR MOBILE FINAL
  * Especificidade: html body.tela-X para sobrescrever TODOS os blocos anteriores.
@@ -8764,7 +8807,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
 <!-- =============================================================
      CORREÇÃO FELIPE — SOMENTE PERGUNTA MENOR + RESPOSTAS RESTAURADAS
      ============================================================= -->
-<style>
+<style media="(min-width: 821px)">
   body.tela-pergunta .question-kicker {
     font-size: 0.72rem !important;
     line-height: 1 !important;
@@ -9155,7 +9198,7 @@ body.tela-pergunta .answer-letter {
      AJUSTE FINAL DEFINITIVO FELIPE — NÃO MEXER EM PLAYER / FUNDO / FLUXO
      Objetivo: diminuir SOMENTE a pergunta e restaurar opções legíveis.
      ============================================================= -->
-<style id="ajuste-final-felipe-pergunta-respostas">
+<style media="(min-width: 821px)" id="ajuste-final-felipe-pergunta-respostas">
   body.tela-pergunta #questionText,
   body.tela-pergunta .question-text,
   body.tela-pergunta .question-text.show,
@@ -9634,6 +9677,7 @@ body.tela-pergunta .feedback-box {
 <script id="ajuste-final-felipe-remove-inline-margin">
 (function(){
   function fix(){
+    if (window.innerWidth <= 820) return; // no celular o tamanho é todo do CSS
     const q = document.getElementById('questionText');
     const a = document.getElementById('answersGrid');
     if (q) {
@@ -9656,7 +9700,7 @@ body.tela-pergunta .feedback-box {
 })();
 </script>
 
-<style id="ajuste-final-felipe-pergunta-subida">
+<style media="(min-width: 821px)" id="ajuste-final-felipe-pergunta-subida">
 /* =============================================================
    AJUSTE FINAL FELIPE — SOBE SOMENTE A PERGUNTA
    Regra aplicada por último para não mexer na dificuldade,
@@ -9687,7 +9731,7 @@ body.tela-pergunta #questionText {
 </style>
 
 
-<style id="ajuste-definitivo-felipe-pergunta-e-respostas-separadas">
+<style media="(min-width: 821px)" id="ajuste-definitivo-felipe-pergunta-e-respostas-separadas">
 /* =============================================================
    AJUSTE DEFINITIVO FELIPE — FUNCIONAL
    - NÃO mexe na tela de dificuldade
@@ -10017,7 +10061,7 @@ body.tela-pergunta .answer-btn.wrong {
      Não mexe em JS, Firebase, powerups, telas de resultado ou feedback
      de acerto/erro (.answer-btn.correct / .wrong seguem intocados).
      ============================================================= -->
-<style id="cbjr-lapidacao-quiz-03-09">
+<style media="(min-width: 821px)" id="cbjr-lapidacao-quiz-03-09">
 
 /* 1) FUNDO — reativa a imagem no mobile (estava desligada de propósito
       por um remendo antigo) e troca para radio-bg.png, que já existe
@@ -10569,6 +10613,158 @@ body.tela-pergunta .answer-btn.wrong {
   }
 }
 
+</style>
+<style id="cbjr-quiz-celular" media="(max-width: 820px)">
+/* QUIZ NO CELULAR — a pergunta é um papel preso com fita no palco.
+   Único estilo do quiz no celular: os blocos antigos deste arquivo valem só no computador
+   (media="(min-width: 821px)"). Nada aqui precisa brigar com regra antiga. */
+:root { --ouro: #f2b705; --preto: #0b0a08; --papel: #ece2cb; --claro: #f3ead6; --areia: #c9bfa8; --erro: #d4412f; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+body {
+  height: 100vh; height: 100dvh; overflow: hidden auto;
+  display: grid; grid-template: "sair trilha vidas" 54px "jogo jogo jogo" minmax(min-content, 1fr) "ajuda ajuda ajuda" auto "som som som" 64px / 48px minmax(0, 1fr) auto;
+  background: var(--preto) !important; color: var(--claro);
+  font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; font-weight: 500; line-height: 1.2;
+}
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(11,10,8,.25), rgba(11,10,8,.35) 35%, var(--preto) 78%), url('./plateia-palco.jpg') 50% 0 / 100% auto no-repeat var(--preto); }
+.topbar, #app, .topbar-center { display: contents; }
+
+/* topo */
+.topbar-left { grid-area: sair; display: flex; align-items: center; justify-content: center; }
+.menu-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0; color: var(--claro); text-decoration: none; }
+.menu-btn::before { content: "\2715"; font: 700 1.5rem/1 Arial, sans-serif; }
+.mode-pill, .quote-line, .question-kicker, .chorao-balloon, .next-row, .answer-letter, #cbjrAuthProfile, #charlibrianoQuizHUD { display: none !important; }
+.qz-trilha { grid-area: trilha; display: flex; align-items: center; gap: 5px; min-width: 0; }
+.qz-trilha i { flex: 1; height: 8px; background: #4a4334; }
+.qz-trilha i.feita { background: var(--ouro); }
+.qz-trilha i.atual { background: var(--claro); }
+.qz-trilha b { font-family: Elektrix, sans-serif; font-weight: 400; font-size: 1.6rem; color: #fff; }
+.qz-vidas { grid-area: vidas; display: flex; align-items: center; gap: 5px; padding: 0 20px 0 12px; }
+.qz-vidas svg { width: 19px; height: 21px; fill: var(--ouro); }
+.qz-vidas svg.perdida { fill: #4a4334; }
+
+/* pergunta */
+.quiz-screen { grid-area: jogo; min-height: 0; display: flex !important; flex-direction: column; padding: 0 20px; }
+.quiz-screen:not(.active) { visibility: hidden; }
+.quiz-hud { flex: none; order: 2; display: flex; justify-content: space-between; padding: 12px 2px 8px; font-size: 1.12rem; color: #e3d9c3; }
+.hud-card { display: flex; gap: 6px; }
+.hud-card:first-child { display: none; }
+.hud-card small, .hud-card strong { font-size: inherit; }
+.hud-card strong { font-weight: 700; color: var(--ouro); }
+.quiz-panel { display: contents; }
+.question-text, .feedback-box {
+  flex: 1 1 0; overflow-wrap: break-word; min-height: 132px; max-height: 320px; position: relative; order: 1; margin: 14px 0 0; padding: 22px 20px 16px;
+  background: var(--papel); color: #14110b; transform: rotate(-1deg);
+  font-family: Elektrix, sans-serif; font-weight: 400; font-size: clamp(1.75rem, 8.4vw, 2.3rem); line-height: 1.08;
+}
+.question-text.q-long { font-size: clamp(1.55rem, 7.2vw, 2rem); }
+.question-text.q-very-long { font-size: clamp(1.32rem, 6vw, 1.65rem); }
+.question-text br { display: none; }
+.question-text::before, .feedback-box::before { content: ""; position: absolute; left: calc(50% - 48px); top: -12px; width: 96px; height: 25px; background: #1d1a14; transform: rotate(2.5deg); }
+.answers-grid { flex: none; order: 3; display: flex; flex-direction: column; gap: 8px; }
+.answer-btn {
+  min-height: 56px; padding: 7px 18px; display: flex; align-items: center; text-align: left; cursor: pointer;
+  border: 2px solid #5d543f; border-radius: 0; background: #14120d; color: #fff; font-size: 1.42rem; font-weight: 700; line-height: 1.08;
+  opacity: 0; transform: translateY(8px); transition: opacity .18s ease, transform .18s ease;
+}
+.answer-btn.show { opacity: 1; transform: none; }
+.answer-btn:active:not(:disabled) { border-color: var(--ouro); }
+.answer-btn.correct { background: var(--ouro); border-color: var(--ouro); color: var(--preto); }
+.answer-btn.wrong { background: var(--erro); border-color: var(--erro); color: #fff; }
+
+/* resposta: ocupa o lugar do papel, então nada muda de posição */
+.feedback-box { display: none; overflow-y: auto; background: var(--erro); color: #fff; font-family: inherit; font-weight: 700; font-size: 1.35rem; line-height: 1.18; }
+.feedback-box.certo { background: var(--ouro); color: var(--preto); }
+.feedback-box.show { display: block; max-height: 358px; margin-bottom: 10px; }
+.quiz-screen:has(.feedback-box.show) .quiz-hud { display: none; } /* a curiosidade usa também a linha do placar */
+.quiz-panel:has(.feedback-box.show) .question-text { display: none; }
+.feedback-box strong { display: block; margin-bottom: 6px; font-family: Elektrix, sans-serif; font-weight: 400; font-size: 1.75rem; line-height: 1; }
+
+/* ajudas */
+.topbar-actions { grid-area: ajuda; display: flex; gap: 8px; padding: 10px 20px; }
+.power-btn, #charlibrianoQuizBadge { flex: 1; min-height: 50px; padding: 0 12px !important; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0 !important; border-radius: 0 !important; background: #2a261d !important; color: var(--claro) !important; font-family: inherit !important; font-size: 1.25rem !important; font-weight: 700 !important; }
+#charlibrianoQuizBadge { flex: 0 0 auto; color: var(--ouro) !important; }
+.power-count { color: var(--ouro); }
+.power-btn:disabled { opacity: .45; }
+
+/* música: uma linha; a seta abre os outros controles */
+.quiz-music-player { grid-area: som; position: relative; background: #15130f; padding: 0 12px 0 20px; }
+.quiz-music-player .player-content { height: 64px; display: grid; grid-template-columns: 46px minmax(0, 1fr) 48px 48px 40px; align-items: center; column-gap: 10px; }
+.q-cover-wrap, .q-cover-wrap img { width: 46px; height: 46px; display: block; object-fit: cover; }
+#q-current-song { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 1.15rem; font-weight: 700; }
+#q-current-song small, #q-current-song em { font-style: normal; font-weight: 500; font-size: 1rem; color: var(--areia); }
+.q-controls { display: contents; }
+.q-audio-btn { width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--claro); font-size: 1.25rem; cursor: pointer; }
+#q-play-pause-btn { grid-column: 3; grid-row: 1; color: var(--ouro); font-size: 1.6rem; }
+#q-next-btn { grid-column: 4; grid-row: 1; }
+.q-player-toggle { position: absolute; right: 6px; top: 8px; width: 44px; height: 48px; border: 0; background: none; font-size: 0; cursor: pointer; }
+.q-player-toggle::before { content: ""; display: block; width: 11px; height: 11px; margin: 6px auto 0; border: solid var(--areia); border-width: 2.5px 0 0 2.5px; transform: rotate(45deg); }
+.q-eq-bars, .quiz-music-player:not(.is-pinned) :is(.q-progress-area, .q-volume, #q-repeat-btn, #q-prev-btn, #q-shuffle-btn) { display: none; }
+.quiz-music-player.is-pinned { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding-bottom: 14px; border-top: 3px solid var(--ouro); }
+.is-pinned .player-content { height: auto; padding-top: 8px; row-gap: 10px; }
+.is-pinned #q-current-song { grid-column: 2 / 5; }
+.is-pinned .q-progress-area { grid-column: 1 / -1; grid-row: 2; }
+.q-progress-container { height: 22px; display: flex; align-items: center; background: linear-gradient(#4a4334, #4a4334) center / 100% 6px no-repeat; cursor: pointer; }
+.q-progress-bar { width: 0; height: 6px; background: var(--ouro); }
+.q-time-display { display: flex; justify-content: space-between; font-size: 1rem; color: var(--areia); }
+.is-pinned .q-controls { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: space-between; }
+.is-pinned .q-volume { grid-column: 1 / -1; grid-row: 4; display: flex; align-items: center; gap: 10px; }
+.q-volume input { flex: 1; min-width: 0; accent-color: var(--ouro); }
+.is-pinned .q-player-toggle::before { transform: rotate(225deg); margin-top: 0; }
+
+/* fim de nível */
+.overlay { position: fixed; inset: 0; z-index: 70; display: none; overflow-y: auto; background: linear-gradient(to bottom, rgba(11,10,8,.1), rgba(11,10,8,.75) 34%, var(--preto) 52%), url('./plateia-palco.jpg') 50% 0 / 100% auto no-repeat var(--preto); }
+.overlay.show { display: flex; }
+.overlay-card { width: 100%; max-width: 560px; margin: auto auto 0; padding: 96px 20px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.overlay h2 { margin: 0; font-family: Elektrix, sans-serif; font-weight: 400; font-size: clamp(2.8rem, 14vw, 4rem); line-height: .95; color: var(--ouro); overflow-wrap: break-word; }
+.chorao-phrase { order: 1; font-size: 1.3rem; color: #d9cfb8; }
+#resultText { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--claro); }
+#resultText > span { display: block; }
+.level-score-line { margin-top: 8px; font-size: 1.7rem; color: var(--ouro); }
+.final-stats > * { display: flex; justify-content: space-between; min-height: 36px; align-items: center; border-bottom: 1px solid #3a3428; font-weight: 500; }
+.final-stats b { font-weight: 700; color: var(--ouro); }
+.final-result-phrase { margin-top: 12px; }
+.overlay-actions { order: 2; margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+.overlay-actions button { justify-content: center; align-items: center; min-height: 54px; padding: 0 18px; border: 2px solid #5d543f !important; border-radius: 0; background: #14120d; color: var(--claro) !important; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+.overlay-actions .primary-btn { order: -1; border-color: var(--ouro) !important; background: var(--ouro); color: var(--preto) !important; font-family: Elektrix, sans-serif; font-weight: 400; font-size: 1.6rem; }
+
+/* Charlibriano: palco vermelho */
+body.charlibriano-mode { background: #4d0f0a !important; }
+.charlibriano-mode::before { background: linear-gradient(to bottom, rgba(120,20,10,.55), rgba(110,18,10,.75) 45%, #4d0f0a 78%), url('./plateia-palco.jpg') 50% 0 / 100% auto no-repeat #4d0f0a; }
+.charlibriano-mode .quiz-hud { display: none; }
+.charlibriano-mode .question-text, .charlibriano-mode .feedback-box { margin-bottom: 14px; }
+.charlibriano-mode .answer-btn { border-color: #a5463a; background: #240705; }
+.charlibriano-mode .answer-btn.correct { background: var(--ouro); border-color: var(--ouro); }
+.charlibriano-mode .answer-btn.wrong { background: #fff; border-color: #fff; color: #4d0f0a; }
+.charlibriano-mode .topbar-actions { display: none !important; }
+.charlibriano-mode .answers-grid { padding-bottom: 14px; }
+#charlibrianoQuizModal > div, #cbjrTrialEnd > div { border-radius: 0 !important; }
+#charlibrianoQuizModal button, #cbjrTrialEnd a { border-radius: 0 !important; }
+
+/* avisos no alto: nunca em cima dos botões */
+.toast { position: fixed; left: 50%; top: 7px; z-index: 90; width: max-content; transform: translate(-50%, -20px); max-width: calc(100vw - 40px); padding: 10px 16px; background: var(--claro); color: #14110b; font-size: 1.15rem; font-weight: 700; text-align: center; opacity: 0; pointer-events: none; transition: .2s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.cbjr-achievement-stack { left: 10px; right: 10px; top: 10px; bottom: auto; width: auto; font-family: inherit; pointer-events: none; }
+.cbjr-achievement-popup { pointer-events: none; border: 0; border-radius: 0; background: var(--papel); color: #14110b; box-shadow: 0 8px 24px rgba(0,0,0,.5); transform: translateY(-140%); grid-template-columns: 40px 1fr auto; padding: 8px 12px; }
+.cbjr-achievement-popup::before { display: none; }
+.cbjr-ach-icon { width: 40px; height: 40px; border-radius: 0; background: none; box-shadow: none; }
+.cbjr-ach-kicker { color: #6b5a2a; letter-spacing: 0; text-transform: none; font-size: .98rem; font-weight: 500; }
+.cbjr-ach-title { color: #14110b; text-shadow: none; font-size: 1.3rem; font-weight: 700; }
+.cbjr-ach-desc { display: none; }
+.cbjr-ach-xp { grid-column: 3; padding: 0; border: 0; background: none; color: #14110b; font-size: 1.15rem; font-weight: 700; }
+
+/* enquanto as perguntas carregam */
+body:not(.tela-pergunta):not(:has(.error-state))::after { content: "Montando o palco…"; position: fixed; left: 0; right: 0; top: 42%; text-align: center; font-family: Elektrix, sans-serif; font-size: 2rem; color: var(--ouro); }
+body:not(.tela-pergunta) :is(.topbar-actions, .qz-vidas) { visibility: hidden; }
+.error-state { grid-area: jogo; padding: 80px 24px; text-align: center; font-family: Elektrix, sans-serif; font-size: 1.8rem; color: var(--ouro); }
+:is(button, a):focus-visible { outline: 3px solid var(--claro); outline-offset: 2px; }
+@media (min-height: 820px) { .question-text { font-size: 2.6rem; } .question-text.q-long { font-size: 2.35rem; } .question-text.q-very-long { font-size: 2rem; } .feedback-box { font-size: 1.55rem; } }
+@media (min-height: 760px) { .answer-btn { min-height: 66px; } .answers-grid { gap: 10px; } }
+@media (max-width: 345px) { .question-text.q-very-long { font-size: 1.18rem; } .question-text.q-long { font-size: 1.4rem; } }
+@media (max-height: 650px) { .question-text, .feedback-box { min-height: 112px; padding: 18px 16px 10px; } .feedback-box strong { font-size: 1.45rem; margin-bottom: 3px; } .answer-btn { min-height: 48px; padding-block: 4px; font-size: 1.25rem; } .answers-grid { gap: 6px; } .topbar-actions { padding-block: 7px; } .power-btn, #charlibrianoQuizBadge { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .answer-btn, .toast { transition: none; } }
 </style>
 
 <script id="cbjr-eq-bars-script">
