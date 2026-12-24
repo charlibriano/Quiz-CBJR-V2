@@ -4482,6 +4482,7 @@ body.auth-logged-out .app {
 </script>
 
 
+<script src="./ranking-posicao.js"></script>
 <script type="module" id="cbjr-google-auth-script">
   import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -5075,24 +5076,7 @@ body.auth-logged-out .app {
     try {
       if (status) status.textContent = 'Atualizando ranking...';
       const snap = await getDocs(collection(db, 'ranking'));
-      const rows = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))
-        .map(d => ({
-          uid: String(d.uid || ''),
-          email: String(d.email || d.userEmail || ''),
-          name: String(d.name || d.playerName || d.nome || ''),
-          score: Number(d.score || d.pontos || d.points || d.pontuacao || 0),
-          createdAt: d.createdAt?.seconds ? d.createdAt.seconds * 1000 : Number(d.timestamp || 0)
-        }))
-        .sort((a,b) => (b.score - a.score) || (b.createdAt - a.createdAt));
-      const display = String(user.displayName || '').toLowerCase().trim();
-      const first = display.split(/\s+/)[0] || '';
-      const idx = rows.findIndex(r => {
-        const rn = String(r.name || '').toLowerCase().trim();
-        return (r.uid && r.uid === user.uid) ||
-          (r.email && user.email && r.email.toLowerCase() === user.email.toLowerCase()) ||
-          (rn && display && rn === display) ||
-          (rn && first && rn === first);
-      });
+      const idx = window.CBJRPosicaoRanking(snap.docs.map(d => d.data()), user) - 1;
       renderPlayerDashboard(user, idx >= 0 ? `#${idx + 1}` : '#--');
 
       // ── BOTÃO CURIOSIDADES: só Top 10 ────────────────────────

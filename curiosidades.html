@@ -1189,6 +1189,7 @@
   });
 </script>
 
+<script src="./ranking-posicao.js"></script>
 <script type="module">
   import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -1222,11 +1223,7 @@
     if (!user) { showBlock('Faça login com sua conta Google para verificar se você está no Top 10 e acessar esse conteúdo exclusivo.'); return; }
     try {
       const snap = await getDocs(collection(db, 'ranking'));
-      const rows = snap.docs.map(d => ({ uid: String(d.data()?.uid||''), email: String(d.data()?.email||''), name: String(d.data()?.name||''), score: Number(d.data()?.score||0), createdAt: d.data()?.createdAt?.seconds ? d.data().createdAt.seconds*1000 : 0 })).sort((a,b) => (b.score-a.score)||(b.createdAt-a.createdAt));
-      const displayName = String(user.displayName||'').toLowerCase().trim();
-      const first = displayName.split(/\s+/)[0]||'';
-      const idx = rows.findIndex(r => { const rn=String(r.name||'').toLowerCase().trim(); return (r.uid&&r.uid===user.uid)||(r.email&&user.email&&r.email.toLowerCase()===user.email.toLowerCase())||(rn&&displayName&&rn===displayName)||(rn&&first&&rn===first); });
-      const position = idx >= 0 ? idx+1 : 9999;
+      const position = window.CBJRPosicaoRanking(snap.docs.map(d => d.data()), user) || 9999;
       try { localStorage.setItem('cbjr_ranking_position', String(position)); } catch(e) {}
       if (position <= 10) { showMain(); } else {
         const posText = position < 9999 ? `Você está em #${position} do ranking.` : 'Você ainda não está no ranking.';

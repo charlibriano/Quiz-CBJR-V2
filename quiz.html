@@ -7797,7 +7797,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
 <script type="module" id="cbjr-cloud-progress-script">
   import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-  import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+  import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
   const firebaseConfig = {
     apiKey: 'AIzaSyCT1btbLIMehCj3xldw5LOB-snjyF4SKhw',
@@ -7978,14 +7978,27 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
     submitRanking: async (payload) => {
       if (!currentUser) { console.warn('[Quiz Ranking] sem usuário logado'); return false; }
       try {
-        const { addDoc, collection, serverTimestamp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-        await addDoc(collection(db, 'ranking'), {
+        const registro = {
           ...payload,
           uid:      currentUser.uid,
           name:     currentUser.displayName || payload.name || 'Jogador CBJR',
           photoURL: currentUser.photoURL    || payload.photoURL || '',
           createdAt: serverTimestamp()
-        });
+        };
+        // Um único registro por jogador no Quiz, igual a Rádio e Letras: ID fixo
+        // ATUALIZA em vez de duplicar, e uma partida pior não apaga o recorde.
+        const rankingDocRef = doc(db, 'ranking', `${currentUser.uid}_quiz`);
+        try {
+          const existing = await getDoc(rankingDocRef);
+          if (existing.exists() && Number(existing.data()?.score || 0) >= Number(payload.score || 0)) return true;
+        } catch (_) { /* se a leitura falhar, segue para gravar mesmo assim */ }
+        try {
+          await setDoc(rankingDocRef, registro);
+        } catch (e) {
+          // Regras do Firestore recusaram o ID fixo: grava como antes, para o jogador não perder os pontos.
+          console.warn('[Quiz Ranking] ID fixo recusado:', e.message);
+          await addDoc(collection(db, 'ranking'), registro);
+        }
         return true;
       } catch(e) { console.warn('[Quiz Ranking] erro:', e.message); return false; }
     }
