@@ -5899,6 +5899,7 @@ body.tela-pergunta .answer-btn {
     // Gancho usado pelo Desafio do Dia (desafio.js): abre direto um nível numa
     // dificuldade, aguardando as perguntas terminarem de carregar se preciso.
     window.startQuizAtLevel = function(difficulty, levelIndex) {
+      entradaNormal = false; // desafio do dia: a nuvem não pode tirar o jogador do nível sorteado
       const attempt = (tries) => {
         if (state.levels && state.levels.length) {
           startQuiz(difficulty, Number(levelIndex) || 0);
@@ -5908,6 +5909,23 @@ body.tela-pergunta .answer-btn {
       };
       attempt(0);
     };
+
+    // O quiz abre antes de a nuvem responder. Se o progresso da conta estiver mais
+    // adiantado que o deste aparelho (celular novo, navegador limpo), leva o jogador
+    // para o nível certo. Vale só para a entrada normal e só na primeira carga.
+    let entradaNormal = false;
+    window.addEventListener('cbjr-progress-loaded', () => {
+      updateCharlibrianoBadge();
+      if (!entradaNormal || state.charlibriano.active) return;
+      entradaNormal = false;
+      const progress = loadProgress();
+      if (progress.lastDifficulty !== 'facil') return;
+      const savedLevel = Math.min(Number(progress.lastLevelIndex) || 0, state.levels.length - 1);
+      if (savedLevel <= state.currentLevelIndex) return;
+      window.clearTimeout(answerQuestion._autoTimer);
+      startQuiz('facil');
+      if (isCampaignComplete() && !document.getElementById('charlibrianoQuizModal')) showCharlibrianoEntry();
+    });
 
     document.addEventListener('DOMContentLoaded', init);
 
@@ -5954,6 +5972,7 @@ body.tela-pergunta .answer-btn {
           // Sem URL especial: entrada direta na trilha única
           setTimeout(() => {
             startQuiz('facil');
+            entradaNormal = true;
             // Já dominou a campanha antes? A escolha aparece na hora — sem
             // precisar caçar o badge. "Voltar pro Quiz" deixa na campanha normal.
             if (isCampaignComplete()) showCharlibrianoEntry();
@@ -6372,6 +6391,7 @@ body.tela-pergunta .answer-btn {
       const current = loadProgress();
       const updated = { ...current, ...patch, updatedAt: Date.now() };
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(updated));
+      try { window.CBJRCloudProgress?.schedule?.(); } catch(_) {}
     }
 
     function getHighScore(difficulty) {
@@ -7801,11 +7821,17 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
     'radioCBJR_achievements_v1',
     'cbjr_letters_completed',
     'lettersCBJR_playerName',
-    'cobjr_quiz_achievements'
+    'cobjr_quiz_achievements',
+    'cobjr_quiz_progress_v1',
+    'cbjr_charlibriano_quiz_v1'
   ];
+  // Só sobem depois que a nuvem foi lida e mesclada com sucesso: sem isso, uma
+  // falha de conexão faria um aparelho atrasado gravar por cima do recorde maior.
+  const QUIZ_KEYS = ['cobjr_quiz_progress_v1', 'cbjr_charlibriano_quiz_v1'];
 
   let currentUser = null;
   let cloudReady = false;
+  let quizMergedUid = null;
   let syncing = false;
   let saveTimer = null;
 
@@ -7834,6 +7860,35 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
     return JSON.stringify([...new Set([...(Array.isArray(remoteArr) ? remoteArr : []), ...(Array.isArray(localArr) ? localArr : [])])]);
   }
 
+  // Níveis e pontuações: vale sempre o MAIOR entre o aparelho e a nuvem.
+  function mergeQuizProgress(localValue, remoteValue) {
+    const l = safeJsonParse(localValue || '{}', {}) || {};
+    const r = safeJsonParse(remoteValue || '{}', {}) || {};
+    const merged = { ...r, ...l };
+    Object.keys(merged).forEach(key => {
+      if (/^(highestLevel|highScore)_/.test(key) || key === 'updatedAt') {
+        merged[key] = Math.max(Number(l[key]) || 0, Number(r[key]) || 0);
+      }
+    });
+    // Ponto de retomada: os três campos andam juntos. A trilha ('facil') tem
+    // prioridade; dentro dela, vale o nível mais adiantado.
+    const peso = p => (p.lastDifficulty === 'facil' ? 100 : 0) + (Number(p.lastLevelIndex) || 0);
+    const origem = peso(r) > peso(l) ? r : l;
+    ['lastDifficulty', 'lastLevelIndex', 'lastScore'].forEach(key => {
+      if (origem[key] !== undefined) merged[key] = origem[key];
+    });
+    return JSON.stringify(merged);
+  }
+
+  function mergeQuizCharlibriano(localValue, remoteValue) {
+    const l = safeJsonParse(localValue || '{}', {}) || {};
+    const r = safeJsonParse(remoteValue || '{}', {}) || {};
+    return JSON.stringify({
+      bestStreak: Math.max(Number(l.bestStreak) || 0, Number(r.bestStreak) || 0),
+      hasPlayed: !!(l.hasPlayed || r.hasPlayed)
+    });
+  }
+
   function mergeProgress(localData, remoteData, user) {
     const merged = { ...(remoteData || {}), ...(localData || {}) };
 
@@ -7844,6 +7899,8 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
     merged.radioCBJR_achievements_v1 = mergeObjectString(localData.radioCBJR_achievements_v1, remoteData.radioCBJR_achievements_v1);
     merged.cobjr_quiz_achievements = mergeObjectString(localData.cobjr_quiz_achievements, remoteData.cobjr_quiz_achievements);
     merged.cbjr_letters_completed = mergeArrayString(localData.cbjr_letters_completed, remoteData.cbjr_letters_completed);
+    merged.cobjr_quiz_progress_v1 = mergeQuizProgress(localData.cobjr_quiz_progress_v1, remoteData.cobjr_quiz_progress_v1);
+    merged.cbjr_charlibriano_quiz_v1 = mergeQuizCharlibriano(localData.cbjr_charlibriano_quiz_v1, remoteData.cbjr_charlibriano_quiz_v1);
 
     if (!merged.lettersCBJR_playerName && user?.displayName) {
       merged.lettersCBJR_playerName = user.displayName.split(' ')[0] || user.displayName;
@@ -7883,11 +7940,11 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
 
   async function saveCloudProgressNow(extra = {}) {
     if (!currentUser || syncing) return;
-    const payload = readLocalProgress();
+    const payload = { ...readLocalProgress(), ...extra };
+    if (quizMergedUid !== currentUser.uid) QUIZ_KEYS.forEach(key => delete payload[key]);
     try {
       await setDoc(progressDocRef(currentUser), {
         ...payload,
-        ...extra,
         uid: currentUser.uid,
         email: currentUser.email || '',
         displayName: currentUser.displayName || '',
@@ -7916,6 +7973,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
     keys: PROGRESS_KEYS,
     reload: async () => currentUser && loadCloudProgress(currentUser),
     save: saveCloudProgressNow,
+    schedule: scheduleSaveCloudProgress,
     getLocal: readLocalProgress,
     submitRanking: async (payload) => {
       if (!currentUser) { console.warn('[Quiz Ranking] sem usuário logado'); return false; }
@@ -7943,6 +8001,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
       const localData = readLocalProgress();
       const merged = mergeProgress(localData, remoteData, user);
       applyProgressToLocal(merged);
+      quizMergedUid = user.uid;
       cloudReady = true;
       await saveCloudProgressNow({ primeiroSync: snap.exists() ? false : true });
       refreshCurrentPageUI();
