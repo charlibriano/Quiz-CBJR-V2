@@ -165,6 +165,7 @@ function docToEntry(docSnap){
     correct:normalizeNumber(d.correct||d.acertos),
     total:normalizeNumber(d.total||d.perguntas||d.musicas),
     wrong:normalizeNumber(d.wrong||d.erros),
+    charlibriano:normalizeNumber(d.charlibriano),
     uid:normalizeText(d.uid||''),
     email:normalizeText(d.email||''),
     photoURL:normalizeText(d.photoURL||d.foto||d.photo||'')
@@ -184,9 +185,12 @@ function dedupeRankingData(list){
     const identity=e.uid?`uid:${e.uid}`:`name:${e.name.trim().toLowerCase()}`;
     const key=`${identity}|${e.game}`;
     const existing=bestByKey.get(key);
+    // O recorde do Charlibriano acompanha o jogador, seja qual for o registro escolhido.
+    const charlibriano=Math.max(e.charlibriano,existing?.charlibriano||0);
     if(!existing||e.score>existing.score||(e.score===existing.score&&e.createdAt>existing.createdAt)){
       bestByKey.set(key,e);
     }
+    bestByKey.get(key).charlibriano=charlibriano;
   }
   return Array.from(bestByKey.values());
 }
@@ -257,7 +261,7 @@ async function loadRanking(){
   list.innerHTML='<div class="loading">Carregando ranking online...</div>';
   try{
     const snap=await getDocs(collection(db,COLLECTION_NAME));
-    rankingData=dedupeRankingData(snap.docs.map(docToEntry)).sort((a,b)=>(b.score-a.score)||(b.createdAt-a.createdAt));
+    rankingData=dedupeRankingData(snap.docs.map(docToEntry)).sort((a,b)=>(b.score-a.score)||(b.charlibriano-a.charlibriano)||(b.createdAt-a.createdAt)); // empate: recorde do Charlibriano
     status.textContent=`Ranking online conectado. ${rankingData.length} pontuação(ões) encontrada(s).`;
     renderRanking();
   }catch(error){

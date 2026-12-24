@@ -35,13 +35,16 @@
         email: minusculo(d.email || d.userEmail),
         nome: minusculo(d.name || d.playerName || d.nome || d.jogador || 'Ouvinte CBJR'),
         pontos: Number(d.score || d.pontos || d.points || d.pontuacao) || 0,
+        charlibriano: Number(d.charlibriano) || 0,
         em: data(d)
       };
       const chave = (e.uid ? 'uid:' + e.uid : 'nome:' + e.nome) + '|' + modo(d);
       const atual = melhores.get(chave);
+      const recorde = Math.max(e.charlibriano, atual?.charlibriano || 0);
       if (!atual || e.pontos > atual.pontos || (e.pontos === atual.pontos && e.em > atual.em)) melhores.set(chave, e);
+      melhores.get(chave).charlibriano = recorde;
     });
-    const lista = [...melhores.values()].sort((a, b) => (b.pontos - a.pontos) || (b.em - a.em));
+    const lista = [...melhores.values()].sort((a, b) => (b.pontos - a.pontos) || (b.charlibriano - a.charlibriano) || (b.em - a.em));
 
     const uid = texto(user?.uid), email = minusculo(user?.email), nome = minusculo(user?.displayName);
     let i = lista.findIndex(e => (uid && e.uid === uid) || (email && e.email === email));

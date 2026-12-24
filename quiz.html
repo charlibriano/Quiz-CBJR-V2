@@ -6712,6 +6712,7 @@ body.tela-pergunta .answer-btn {
       const best = Math.max(rec.bestStreak || 0, streak);
       try { localStorage.setItem(CHARLIBRIANO_QUIZ_KEY, JSON.stringify({ bestStreak: best, hasPlayed: true })); } catch(_) {}
       try { window.CBJRCloudProgress?.save?.({ [CHARLIBRIANO_QUIZ_KEY]: JSON.stringify({ bestStreak: best, hasPlayed: true }) }); } catch(_) {}
+      if (streak > (rec.bestStreak || 0)) { try { window.CBJRCloudProgress?.syncCharlibriano?.(); } catch(_) {} }
       return best;
     }
 
@@ -7797,7 +7798,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
 <script type="module" id="cbjr-cloud-progress-script">
   import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-  import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+  import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, collection, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
   const firebaseConfig = {
     apiKey: 'AIzaSyCT1btbLIMehCj3xldw5LOB-snjyF4SKhw',
@@ -7983,6 +7984,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
           uid:      currentUser.uid,
           name:     currentUser.displayName || payload.name || 'Jogador CBJR',
           photoURL: currentUser.photoURL    || payload.photoURL || '',
+          charlibriano: localCharlibriano(),
           createdAt: serverTimestamp()
         };
         // Um único registro por jogador no Quiz, igual a Rádio e Letras: ID fixo
@@ -7990,7 +7992,10 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
         const rankingDocRef = doc(db, 'ranking', `${currentUser.uid}_quiz`);
         try {
           const existing = await getDoc(rankingDocRef);
-          if (existing.exists() && Number(existing.data()?.score || 0) >= Number(payload.score || 0)) return true;
+          if (existing.exists()) {
+            if (Number(existing.data()?.score || 0) >= Number(payload.score || 0)) return true;
+            registro.charlibriano = Math.max(registro.charlibriano, Number(existing.data()?.charlibriano) || 0);
+          }
         } catch (_) { /* se a leitura falhar, segue para gravar mesmo assim */ }
         try {
           await setDoc(rankingDocRef, registro);
@@ -8001,8 +8006,42 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
         }
         return true;
       } catch(e) { console.warn('[Quiz Ranking] erro:', e.message); return false; }
-    }
+    },
+    syncCharlibriano: syncCharlibrianoRanking
   };
+
+  function localCharlibriano() {
+    return Number((safeJsonParse(localStorage.getItem('cbjr_charlibriano_quiz_v1') || '{}', {}) || {}).bestStreak) || 0;
+  }
+
+  // Leva o recorde do Modo Charlibriano para o registro do jogador no ranking,
+  // onde ele desempata pontuações iguais. Não mexe na pontuação nem na data.
+  async function syncCharlibrianoRanking() {
+    const user = currentUser;
+    if (!user || quizMergedUid !== user.uid) return false;
+    const recorde = localCharlibriano();
+    if (!recorde) return false;
+    try {
+      const ref = doc(db, 'ranking', `${user.uid}_quiz`);
+      const existing = await getDoc(ref);
+      if (existing.exists()) {
+        if ((Number(existing.data()?.charlibriano) || 0) >= recorde) return true;
+        await setDoc(ref, { charlibriano: recorde }, { merge: true });
+        return true;
+      }
+      // Jogador antigo: ainda não tem o registro único. Parte do melhor registro dele no Quiz.
+      const snap = await getDocs(query(collection(db, 'ranking'), where('uid', '==', user.uid)));
+      const base = snap.docs.map(d => d.data() || {})
+        .filter(d => String(d.source || '').includes('quiz') || d.gameMode === 'quiz')
+        .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))[0];
+      if (!base) return false; // sem pontuação no ranking não há o que desempatar
+      await setDoc(ref, { ...base, charlibriano: recorde });
+      return true;
+    } catch (e) {
+      console.warn('[Quiz Ranking] recorde do Charlibriano não enviado:', e.message);
+      return false;
+    }
+  }
 
   async function loadCloudProgress(user) {
     currentUser = user;
@@ -8018,6 +8057,7 @@ body.tela-pergunta .quiz-music-player .q-audio-btn.q-main {
       cloudReady = true;
       await saveCloudProgressNow({ primeiroSync: snap.exists() ? false : true });
       refreshCurrentPageUI();
+      syncCharlibrianoRanking(); // recordes feitos antes desta versão também passam a valer
       console.info('CBJR: progresso sincronizado com a conta Google.');
     } catch (error) {
       cloudReady = true;
