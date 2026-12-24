@@ -1,0 +1,12 @@
+/* Visual "noite de show": fontes e menu de baixo, comuns às páginas repaginadas. */
+@font-face { font-family: 'Elektrix'; font-display: swap; src: url('./Elektrix-Bold.woff2') format('woff2'), url('./Elektrix-Bold.woff') format('woff'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 500; font-display: swap; src: url('./BarlowCondensed-500.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url('./BarlowCondensed-700.woff2') format('woff2'); }
+.nh-nav { display: none; }
+@media (max-width: 820px) {
+  .nh-nav { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); background: #15130f; font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; font-weight: 700; }
+  .nh-nav a { position: relative; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #c9bfa8; text-decoration: none; font-size: .95rem; }
+  .nh-nav a[aria-current] { color: #f2b705; }
+  .nh-nav svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .nh-nav a:focus-visible { outline: 3px solid #f3ead6; outline-offset: -3px; }
+}

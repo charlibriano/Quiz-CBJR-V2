@@ -7,38 +7,83 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Ranking Online — Quiz CBJR V2" />
   <meta property="og:description" content="Veja quem são os maiores fãs do Charlie Brown Jr.! Ranking em tempo real com XP, nível e conquistas dos jogadores do Quiz CBJR." />
-  <meta property="og:image" content="https://charlibriano.github.io/Quiz-CBJR-V2/cbjr.png" />
+  <meta property="og:image" content="https://quiz-cbjr.vercel.app/icon-512.png" />
   <meta property="og:url" content="https://quiz-cbjr.vercel.app/ranking.html" />
   <meta property="og:locale" content="pt_BR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Ranking Online — Quiz CBJR V2" />
   <meta name="twitter:description" content="Veja quem são os maiores fãs do Charlie Brown Jr.! Ranking em tempo real com XP, nível e conquistas dos jogadores do Quiz CBJR." />
-  <meta name="twitter:image" content="https://charlibriano.github.io/Quiz-CBJR-V2/cbjr.png" />
+  <meta name="twitter:image" content="https://quiz-cbjr.vercel.app/icon-512.png" />
   <link rel="canonical" href="https://quiz-cbjr.vercel.app/ranking.html" />
-  <link rel="icon" type="image/png" href="https://charlibriano.github.io/Quiz-CBJR-V2/cbjr.png" />
-  <link rel="apple-touch-icon" href="https://charlibriano.github.io/Quiz-CBJR-V2/cbjr.png" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 
 <title>Ranking Online CBJR</title>
+<meta name="theme-color" content="#f2b705" />
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" />
+<link rel="preload" href="./Elektrix-Bold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./show.css" />
 <style>
-@font-face{font-family:Elektrix;src:url('https://raw.githubusercontent.com/charlibriano/Quiz-CBJR-V2/main/Elektrix-Bold.woff2') format('woff2'),url('https://raw.githubusercontent.com/charlibriano/Quiz-CBJR-V2/main/Elektrix-Bold.woff') format('woff'),url('https://cdn.jsdelivr.net/gh/charlibriano/Quiz-CBJR-V2/Elektrix%20Bold.ttf') format('truetype');font-display:swap}
-:root{--yellow:#f1c40f;--green:#1ed760;--red:#ff3b30;--line:rgba(241,196,15,.36);--white:#f8f8f8;--dark:#030303}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,Arial,sans-serif;color:var(--white);background:#000;overflow-x:hidden}body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 8%,rgba(241,196,15,.16),transparent 26%),radial-gradient(circle at 12% 85%,rgba(30,215,96,.12),transparent 30%),url('./radio-bg.jpg') center/cover no-repeat;filter:brightness(.35) blur(2px);transform:scale(1.04);z-index:0}body::after{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.58),rgba(0,0,0,.94));z-index:1;pointer-events:none}.page{position:relative;z-index:2;min-height:100svh;padding:18px;display:grid;grid-template-rows:auto 1fr;gap:14px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{min-height:44px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.65);color:#fff;text-decoration:none;padding:0 18px;font-weight:1000;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 22px rgba(241,196,15,.12)}.btn:hover{border-color:rgba(241,196,15,.75);box-shadow:0 0 26px rgba(241,196,15,.18)}.brand{font-family:Elektrix,Inter,sans-serif;color:var(--yellow);font-size:clamp(2rem,5vw,4rem);text-shadow:0 0 28px rgba(241,196,15,.35);line-height:.85;text-align:center}.panel{width:min(1180px,96vw);margin:0 auto;border:1px solid var(--line);border-radius:30px;background:radial-gradient(circle at top,rgba(241,196,15,.08),transparent 36%),linear-gradient(180deg,rgba(0,0,0,.78),rgba(0,0,0,.94));box-shadow:0 28px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.06);padding:clamp(14px,2.4vw,28px);display:grid;gap:16px}.hero{text-align:center}.hero h1{font-family:Elektrix,Inter,sans-serif;color:var(--yellow);font-size:clamp(2.2rem,7vw,5.5rem);line-height:.85;margin:0 0 8px}.hero p{margin:0;color:rgba(255,255,255,.78);font-weight:900}.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tab{border:1px solid rgba(241,196,15,.35);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;min-height:44px;padding:0 18px;font-weight:1000;cursor:pointer}.tab.active{background:linear-gradient(90deg,var(--yellow),#1ed760);color:#000;border-color:transparent}.ranking-list{display:grid;gap:10px}.rank-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid rgba(241,196,15,.20);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.62));padding:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}.rank-row.top1{border-color:rgba(30,215,96,.65);box-shadow:0 0 34px rgba(30,215,96,.12),inset 0 1px 0 rgba(255,255,255,.08)}.pos{font-family:Elektrix,Inter,sans-serif;color:var(--yellow);font-size:2rem;text-align:center}.who{min-width:0}.name{font-weight:1000;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{margin-top:4px;color:rgba(255,255,255,.62);font-weight:800;font-size:.78rem}.score{font-weight:1000;color:#1ed760;font-size:1.1rem;text-align:right}.empty,.loading{border:1px solid rgba(241,196,15,.25);border-radius:20px;padding:20px;text-align:center;color:rgba(255,255,255,.72);font-weight:900}.footer-note{text-align:center;color:rgba(255,255,255,.58);font-weight:800;font-size:.82rem}.status{font-size:.74rem;text-align:center;color:rgba(255,255,255,.55);font-weight:800}.date{color:rgba(255,255,255,.74)}@media(max-width:620px){.page{padding:12px}.topbar .btn{min-height:44px;padding:0 12px;font-size:.8rem}.rank-row{grid-template-columns:48px minmax(0,1fr);gap:8px}.score{grid-column:2;text-align:left}.pos{font-size:1.45rem}.panel{border-radius:22px;padding:12px}.tabs{justify-content:stretch}.tab{flex:1;padding:0 8px}.brand{font-size:1.55rem}}
+/* RANKING — cartaz de show: quanto melhor a posição, maior o nome. */
+:root { --ouro: #f2b705; --preto: #0b0a08; --papel: #f3ead6; --yellow: #f2b705; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ouro); color: var(--preto); font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; font-weight: 700; }
+button, a { font: inherit; color: inherit; }
+.rk { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.rk-topo { flex: none; position: relative; display: flex; align-items: center; justify-content: center; height: 56px; }
+.rk-topo h1 { margin: 0; font-family: Elektrix, sans-serif; font-weight: 400; font-size: 1.75rem; }
+.rk-voltar { position: absolute; left: 8px; top: 6px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.rk-abas { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc(100% - 40px); max-width: 680px; margin: 0 auto; border: 2px solid var(--preto); }
+.rk-abas .tab { height: 44px; padding: 0; border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
+.rk-abas .tab.active { background: var(--preto); color: var(--ouro); }
+.rk-rolagem { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.rk-lista { width: calc(100% - 40px); max-width: 680px; margin: 0 auto; padding: 18px 0 20px; }
+.rank-row { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: center; cursor: pointer; }
+.rk-nome { display: block; font-family: Elektrix, sans-serif; font-weight: 400; line-height: 1; white-space: nowrap; }
+.rk-info { display: block; margin-top: 2px; font-size: 1.2rem; }
+.rk-1 .rk-nome { font-size: 5rem; } .rk-2 .rk-nome { font-size: 3.2rem; } .rk-3 .rk-nome { font-size: 2.5rem; }
+.rk-1, .rk-2 { padding-bottom: 14px; }
+.rk-3 { padding-bottom: 18px; }
+.rk-n { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 0; border-top: 1px solid var(--preto); text-align: left; font-size: 1.4rem; }
+.rk-n.rk-4 { border-top-width: 3px; }
+.rk-n .rk-pos { flex: none; min-width: 34px; }
+.rk-n .rk-quem { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-n .rk-modo { flex: none; font-size: 1.05rem; font-weight: 500; }
+.rk-n .rk-pts { flex: none; min-width: 58px; text-align: right; }
+.rk-n.eu { background: var(--preto); color: var(--ouro); margin: 0 -10px; padding: 4px 10px; width: calc(100% + 20px); }
+.rk-aviso { padding: 40px 0; text-align: center; font-size: 1.35rem; }
+.rk-aviso button { display: block; min-height: 48px; margin: 16px auto 0; padding: 0 22px; border: 0; background: var(--preto); color: var(--ouro); cursor: pointer; }
+.rk-osso { margin: 0 auto 16px; background: rgba(11,10,8,.16); animation: rkPulsa 1.2s ease-in-out infinite alternate; }
+@keyframes rkPulsa { to { opacity: .45; } }
+.rk-status { margin: 14px 0 0; text-align: center; font-size: 1.05rem; font-weight: 500; }
+.rk-voce { flex: none; background: #0b0a08 url('./plateia-maos.jpg') center 30% / cover no-repeat; color: var(--papel); padding: 26px 20px 12px; }
+.rk-voce > div { width: 100%; max-width: 680px; margin: 0 auto; min-height: 72px; padding: 8px 10px 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--preto); }
+.rk-voce strong { display: block; font-family: Elektrix, sans-serif; font-weight: 400; font-size: 1.5rem; line-height: 1.1; }
+.rk-voce span { display: block; margin-top: 2px; font-size: 1.12rem; font-weight: 500; color: #d9cfb8; }
+.rk-voce a { flex: none; display: flex; align-items: center; height: 50px; padding: 0 18px; background: var(--ouro); color: var(--preto); font-family: Elektrix, sans-serif; font-weight: 400; font-size: 1.35rem; text-decoration: none; }
+.rk button:focus-visible, .rk a:focus-visible, .player-card-modal :focus-visible { outline: 3px solid var(--preto); outline-offset: 2px; }
+.rk-voce a:focus-visible { outline-color: var(--papel); }
 
-/* CARTÃO DO JOGADOR CBJR */
-.rank-row{cursor:pointer;}
-.player-card-modal{position:fixed;inset:0;z-index:9000;display:none;place-items:center;padding:18px;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.player-card-modal.show{display:grid;}
-.player-card-box{width:min(520px,94vw);border:1px solid rgba(241,196,15,.45);border-radius:28px;background:radial-gradient(circle at 50% 0%,rgba(241,196,15,.16),transparent 40%),rgba(0,0,0,.96);box-shadow:0 30px 100px rgba(0,0,0,.84);padding:22px;color:#fff;position:relative;overflow:hidden;text-align:center}
-.player-card-close{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-weight:1000;cursor:pointer}
-.player-card-avatar{width:86px;height:86px;margin:0 auto 12px;border-radius:50%;border:3px solid rgba(241,196,15,.78);background:linear-gradient(135deg,var(--yellow),#111);display:grid;place-items:center;color:#000;font-weight:1000;font-size:1.45rem;overflow:hidden;box-shadow:0 0 28px rgba(241,196,15,.22)}
-.player-card-avatar img{width:100%;height:100%;object-fit:cover}
-.player-card-name{font-family:Elektrix,Inter,sans-serif;color:var(--yellow);font-size:clamp(1.8rem,5vw,3rem);line-height:.9;margin:0 0 8px;text-shadow:0 0 20px rgba(241,196,15,.35)}
-.player-card-title{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(241,196,15,.38);border-radius:999px;background:rgba(241,196,15,.10);padding:7px 12px;font-weight:1000;color:#fff;margin-bottom:12px}
-.player-card-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}
-.player-card-stat{border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.055);padding:10px}.player-card-stat small{display:block;color:rgba(255,255,255,.58);font-size:0.72rem;font-weight:1000;text-transform:uppercase;letter-spacing:.08em}.player-card-stat strong{display:block;margin-top:5px;color:#1ed760;font-size:1.05rem}.player-card-medals{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}.player-card-medal{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(241,196,15,.36);background:rgba(0,0,0,.55);font-size:1.18rem}
-.player-card-profile-btn{display:flex;align-items:center;justify-content:center;margin-top:14px;padding:10px 20px;border-radius:999px;background:linear-gradient(90deg,#1ed760,#0fa84a);color:#050505;font-weight:1000;font-size:.82rem;text-decoration:none;letter-spacing:.04em;transition:.15s ease;}
-.player-card-profile-btn:hover{filter:brightness(1.1);transform:scale(1.03);}
+/* CARTÃO DO JOGADOR */
+.player-card-modal { position: fixed; inset: 0; z-index: 9000; display: none; place-items: center; padding: 20px; background: rgba(11,10,8,.82); }
+.player-card-modal.show { display: grid; }
+.player-card-box { position: relative; width: min(420px, 100%); max-height: 92vh; overflow-y: auto; padding: 28px 22px 22px; background: #ece2cb; color: #14110b; text-align: center; }
+.player-card-close { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; background: none; font-size: 1.9rem; line-height: 1; cursor: pointer; }
+.player-card-avatar { width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: #14110b; color: var(--ouro); font-size: 1.7rem; }
+.player-card-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.player-card-name { margin: 0 0 4px; font-family: Elektrix, sans-serif; font-weight: 400; font-size: 2.1rem; line-height: 1.02; overflow-wrap: anywhere; }
+.player-card-title { font-size: 1.2rem; }
+.player-card-stats { margin: 16px 0 10px; border-top: 3px solid #14110b; }
+.player-card-stat { display: flex; justify-content: space-between; align-items: center; min-height: 42px; border-bottom: 1px solid #14110b; font-size: 1.25rem; }
+.player-card-stat small { font-size: 1.15rem; font-weight: 500; }
+.player-card-medals { display: flex; justify-content: center; gap: 12px; font-size: 1.6rem; }
+.player-card-profile-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 16px; background: #14110b; color: var(--ouro); font-size: 1.25rem; text-decoration: none; }
 
+@media (max-width: 820px) { #cbjrAuthProfile { display: none !important; } } /* no celular a conta fica em Perfil */
+@media (min-width: 821px) { .rk-topo { height: 76px; } .rk-topo h1 { font-size: 2.4rem; } .rk-voltar { left: 20px; top: 16px; } }
+@media (prefers-reduced-motion: reduce) { .rk-osso { animation: none; } }
 </style>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-1JCN94Y3P0"></script>
   <script>
@@ -66,26 +111,34 @@
   })();
 </script>
 <body>
-<div class="page">
-  <header class="topbar">
-    <a class="btn" href="index.html?skipIntro=true">← Menu</a>
-    <div class="brand">Ranking CBJR</div>
-    <a class="btn" href="radio.html">Rádio</a>
+<div class="rk">
+  <header class="rk-topo">
+    <a class="rk-voltar" href="index.html?skipIntro=true" aria-label="Voltar ao início"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M17 4 8 13l9 9"/></svg></a>
+    <h1>Ranking</h1>
   </header>
-  <main class="panel">
-    <section class="hero">
-      <h1>Ouvintes da estação</h1>
-      <p>Ranking online CBJR — pontuações gravadas no Firebase com data da jogada.</p>
-    </section>
-    <nav class="tabs" aria-label="Filtros do ranking">
-      <button class="tab active" data-filter="all">Geral</button>
-      <button class="tab" data-filter="quiz">Quiz</button>
-      <button class="tab" data-filter="radio">Rádio</button>
-      <button class="tab" data-filter="letras">Letras</button>
-    </nav>
-    <div id="firebaseStatus" class="status">Conectando ao ranking online...</div>
-    <section id="rankingList" class="ranking-list"><div class="loading">Carregando ranking online...</div></section>
+  <nav class="rk-abas" aria-label="Filtros do ranking">
+    <button class="tab active" type="button" aria-pressed="true" data-filter="all">Geral</button>
+    <button class="tab" type="button" aria-pressed="false" data-filter="quiz">Quiz</button>
+    <button class="tab" type="button" aria-pressed="false" data-filter="radio">Rádio</button>
+    <button class="tab" type="button" aria-pressed="false" data-filter="letras">Letras</button>
+  </nav>
+  <main class="rk-rolagem" id="rankingRolagem">
+    <div class="rk-lista">
+      <section id="rankingList" aria-live="polite">
+        <div class="rk-osso" style="width:78%;height:70px"></div><div class="rk-osso" style="width:58%;height:46px"></div><div class="rk-osso" style="width:46%;height:36px"></div>
+        <div class="rk-osso" style="height:44px"></div><div class="rk-osso" style="height:44px"></div><div class="rk-osso" style="height:44px"></div>
+      </section>
+      <p id="firebaseStatus" class="rk-status"></p>
+    </div>
   </main>
+  <section class="rk-voce" id="rankingVoce" hidden><div><p style="margin:0"><strong id="voceTitulo"></strong><span id="voceInfo"></span></p><a id="voceJogar" href="quiz.html">Jogar</a></div></section>
+  <nav class="nh-nav" aria-label="Navegação principal">
+    <a href="index.html?skipIntro=true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4Z"/></svg><span>Início</span></a>
+    <a href="ranking.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-7h6v7M9 20V5h6v15M15 20V10h6v10Z"/></svg><span>Ranking</span></a>
+    <a href="conquistas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 6 4-6"/><circle cx="12" cy="15" r="6"/></svg><span>Medalhas</span></a>
+    <a href="fans.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H11l-5 4v-4H3Z"/></svg><span>Galera</span></a>
+    <a href="perfil.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-8 16-8 16 0"/></svg><span>Perfil</span></a>
+  </nav>
 </div>
 
 <div id="playerCardModal" class="player-card-modal" aria-hidden="true">
@@ -107,6 +160,7 @@
 
 <script type="module">
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const firebaseConfig={
@@ -223,7 +277,7 @@ function openPlayerCardFromRanking(index){
   document.getElementById('playerCardName').textContent=e.name;
   document.getElementById('playerCardTitle').textContent=publicTitleFromEntry(e,index+1);
   document.getElementById('playerCardRank').textContent='#'+(index+1);
-  document.getElementById('playerCardScore').textContent=(e.score||0)+' pts';
+  document.getElementById('playerCardScore').textContent=plural(e.score,'ponto','pontos');
   document.getElementById('playerCardMode').textContent=modeLabel(e);
   document.getElementById('playerCardAccuracy').textContent=(e.accuracy||0)+'%';
   document.getElementById('playerCardMedals').innerHTML=medalsFromEntry(e,index+1).map(m=>`<span class="player-card-medal">${m}</span>`).join('');
@@ -249,25 +303,79 @@ function openPlayerCardFromRanking(index){
 }
 function closePlayerCard(){const modal=document.getElementById('playerCardModal');modal?.classList.remove('show');modal?.setAttribute('aria-hidden','true');}
 
+const MODO_NOME={quiz:'Quiz',radio:'Rádio',letras:'Letras'};
+const pontos=n=>Number(n||0).toLocaleString('pt-BR');
+const plural=(n,um,muitos)=>`${pontos(n)} ${Number(n)===1?um:muitos}`;
+// No cartaz vai nome e sobrenome; o nome completo aparece no cartão do jogador.
+function nomeCurto(nome){const p=String(nome||'').trim().split(/\s+/);return p.length>2?`${p[0]} ${p[p.length-1]}`:p.join(' ');}
+function sequencia(e){return e.game==='quiz'&&e.charlibriano?`, ${e.charlibriano} ${e.charlibriano===1?'seguida':'seguidas'} no Charlibriano`:'';}
+
 function renderRanking(){
   const list=document.getElementById('rankingList');
   const rows=rankingData.filter(entryMatchesFilter).slice(0,100);
-  if(!rows.length){list.innerHTML='<div class="empty">Nenhuma pontuação enviada ainda nesse filtro.</div>';return;}
-  list.innerHTML=rows.map((e,i)=>`<article class="rank-row ${i===0?'top1':''}" data-player-card="${i}" title="Ver cartão do jogador"><div class="pos">#${i+1}</div><div class="who"><div class="name">${escapeHtml(e.name)}</div><div class="meta"><strong style="color:#f1c40f">${escapeHtml(publicTitleFromEntry(e,i+1))}</strong> • ${escapeHtml(e.album)} • ${e.accuracy||0}% • ${e.correct||0}/${e.total||0} • ${modeLabel(e)} • <span class="date">${formatDate(e.createdAt)}</span></div></div><div class="score">${e.score} pts</div></article>`).join('');
+  if(!rows.length){list.innerHTML='<p class="rk-aviso">Ninguém pontuou aqui ainda. Seja o primeiro!</p>';renderVoce(rows);return;}
+  const geral=activeFilter==='all';
+  list.innerHTML=rows.map((e,i)=>{
+    const modo=MODO_NOME[e.game]||'Quiz', eu=meuUid&&e.uid===meuUid;
+    if(i<3)return `<button type="button" class="rank-row rk-${i+1}" data-player-card="${i}"><span class="rk-nome">${escapeHtml(nomeCurto(e.name))}</span><span class="rk-info">${plural(e.score,'ponto','pontos')}${geral?` ${e.game==='radio'?'na':e.game==='letras'?'nas':'no'} ${modo}`:''}${sequencia(e)}</span></button>`;
+    return `<button type="button" class="rank-row rk-n rk-${i+1}${eu?' eu':''}" data-player-card="${i}"><span class="rk-pos">${i+1}.</span><span class="rk-quem">${escapeHtml(nomeCurto(e.name))}</span>${geral?`<span class="rk-modo">${modo}</span>`:''}<span class="rk-pts">${pontos(e.score)}</span></button>`;
+  }).join('');
+  ajustarNomes();
+  renderVoce(rankingData.filter(entryMatchesFilter));
 }
-async function loadRanking(){
-  const list=document.getElementById('rankingList');
+// Nome comprido encolhe até caber numa linha, sem cortar.
+function ajustarNomes(){
+  const largura=document.getElementById('rankingList').clientWidth;
+  document.querySelectorAll('.rk-nome').forEach(el=>{
+    el.style.fontSize='';el.style.display='inline-block';
+    const w=el.getBoundingClientRect().width, base=parseFloat(getComputedStyle(el).fontSize);
+    el.style.display='';
+    if(w>largura)el.style.fontSize=Math.max(20,Math.floor(base*largura/w))+'px';
+  });
+}
+function renderVoce(lista){
+  const box=document.getElementById('rankingVoce');
+  if(!meuUid){box.hidden=true;return;}
+  const i=lista.findIndex(e=>e.uid===meuUid), titulo=document.getElementById('voceTitulo'), info=document.getElementById('voceInfo');
+  if(i<0){titulo.textContent='Você não está aqui';info.textContent='Jogue pra entrar no cartaz';}
+  else if(i===0){titulo.textContent='Você é o #1';info.textContent='Ninguém na sua frente';}
+  else{
+    const acima=lista[i-1], falta=acima.score-lista[i].score, quem=nomeCurto(acima.name);
+    titulo.textContent=`Você é o #${i+1}`;
+    info.textContent=acima.uid===meuUid?`${pontos(lista[i].score)} pontos`:falta>0?`${plural(falta,'ponto','pontos')} atrás de ${quem}`:`Empatado com ${quem}`;
+  }
+  const modo=activeFilter==='all'?(i>=0?lista[i].game:'quiz'):activeFilter;
+  document.getElementById('voceJogar').href=({radio:'radio.html',letras:'letras.html'})[modo]||'quiz.html';
+  box.hidden=false;
+}
+
+// O último ranking fica guardado no aparelho: a página abre com ele na hora e
+// troca pelos dados novos quando o Firebase responde.
+const CACHE_KEY='cbjr_ranking_cache_v1';
+let meuUid='', ultimaCarga=0, carregando=null;
+try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(Array.isArray(c)&&c.length)rankingData=c;}catch(_){}
+
+function loadRanking(){
+  if(carregando)return carregando;
+  if(Date.now()-ultimaCarga<15000)return Promise.resolve(); // outro script pede de novo logo após o login
+  carregando=buscarRanking().finally(()=>{carregando=null;});
+  return carregando;
+}
+async function buscarRanking(){
   const status=document.getElementById('firebaseStatus');
-  list.innerHTML='<div class="loading">Carregando ranking online...</div>';
   try{
-    const snap=await getDocs(collection(db,COLLECTION_NAME));
+    const snap=await Promise.race([getDocs(collection(db,COLLECTION_NAME)),new Promise((_,erro)=>setTimeout(()=>erro(new Error('tempo esgotado')),15000))]);
+    if(snap.metadata?.fromCache&&!snap.docs.length)throw new Error('sem conexão');
     rankingData=dedupeRankingData(snap.docs.map(docToEntry)).sort((a,b)=>(b.score-a.score)||(b.charlibriano-a.charlibriano)||(b.createdAt-a.createdAt)); // empate: recorde do Charlibriano
-    status.textContent=`Ranking online conectado. ${rankingData.length} pontuação(ões) encontrada(s).`;
+    ultimaCarga=Date.now();
+    status.textContent='';
+    try{localStorage.setItem(CACHE_KEY,JSON.stringify(rankingData.slice(0,200).map(({email,...e})=>e)));}catch(_){}
     renderRanking();
   }catch(error){
     console.error(error);
-    status.textContent='Falha ao conectar. Confira se o Firestore Database foi criado e se as regras permitem leitura.';
-    list.innerHTML='<div class="empty">Não foi possível carregar o ranking online. O problema normalmente está nas regras do Firestore ou no banco ainda não criado.</div>';
+    if(rankingData.length){status.textContent='Sem conexão agora. Este é o último ranking que carregou aqui.';return;}
+    document.getElementById('rankingList').innerHTML='<p class="rk-aviso">O ranking não carregou. Confira sua internet.<button type="button" id="rankingTentar">Tentar de novo</button></p>';
+    document.getElementById('rankingTentar').addEventListener('click',()=>loadRanking());
   }
 }
 async function salvarPontuacaoRanking(payload={}){
@@ -301,13 +409,16 @@ document.getElementById('rankingList')?.addEventListener('click',e=>{const row=e
 document.querySelector('[data-player-close]')?.addEventListener('click',closePlayerCard);
 document.getElementById('playerCardModal')?.addEventListener('click',e=>{if(e.target.id==='playerCardModal')closePlayerCard();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerCard();});
-
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById('rankingList')?.addEventListener('click',e=>{const row=e.target.closest('[data-player-card]');if(row)openPlayerCardFromRanking(Number(row.dataset.playerCard));});
-document.querySelector('[data-player-close]')?.addEventListener('click',closePlayerCard);
-document.getElementById('playerCardModal')?.addEventListener('click',e=>{if(e.target.id==='playerCardModal')closePlayerCard();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerCard();});
-
-document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeFilter=btn.dataset.filter;renderRanking();}));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(b=>{const ativa=b===btn;b.classList.toggle('active',ativa);b.setAttribute('aria-pressed',String(ativa));});
+  activeFilter=btn.dataset.filter;
+  document.getElementById('rankingRolagem').scrollTop=0;
+  if(rankingData.length||ultimaCarga)renderRanking();
+}));
+window.addEventListener('resize',ajustarNomes);
+document.fonts?.ready.then(ajustarNomes);
+onAuthStateChanged(getAuth(app),user=>{meuUid=user?.uid||'';if(rankingData.length||ultimaCarga)renderRanking();});
+if(rankingData.length)renderRanking();
 loadRanking();
 </script>
 
@@ -636,116 +747,5 @@ loadRanking();
 </script>
 
 <script src="./descoberta.js" defer></script>
-<style id="cbjr-visual-ranking-16-09">
-/* ══════════════════════════════════════════════════════════════
-   RANKING — PÓDIO + CARTÕES DE CANTOS CORTADOS (só celular, <=620px,
-   o mesmo corte que o próprio ranking.html já usa para seu mobile)
-
-   Tudo feito reorganizando com CSS Grid o MESMO HTML que o JavaScript
-   já gera (um <article class="rank-row"> por jogador, na mesma ordem
-   de sempre). Não cria elemento novo, não muda nenhuma função do
-   ranking.html: colocar o 1º no centro e maior, o 2º à esquerda e o
-   3º à direita é feito com grid-column, sem tocar na ordem real dos
-   dados. Do 4º em diante, os cartões continuam em lista, um embaixo
-   do outro, só que também com cantos cortados. Clique no cartão
-   (abre o cartão do jogador) continua funcionando normalmente.
-   ══════════════════════════════════════════════════════════════ */
-@media (max-width: 620px) {
-
-  #rankingList {
-    display: grid !important;
-    grid-template-columns: .92fr 1.32fr .92fr !important;
-    gap: 8px 6px !important;
-  }
-
-  /* linha 1 do grid: os 3 primeiros, nessa ordem visual: 2º, 1º, 3º */
-  #rankingList .rank-row:nth-of-type(1) { grid-column: 2 !important; grid-row: 1 !important; }
-  #rankingList .rank-row:nth-of-type(2) { grid-column: 1 !important; grid-row: 1 !important; }
-  #rankingList .rank-row:nth-of-type(3) { grid-column: 3 !important; grid-row: 1 !important; }
-  /* do 4º em diante: linha inteira, um embaixo do outro, como hoje */
-  #rankingList .rank-row:nth-of-type(n+4) { grid-column: 1 / -1 !important; }
-
-  /* cartão base — cantos cortados, no lugar do arredondado atual */
-  #rankingList .rank-row {
-    border-radius: 0 !important;
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px) !important;
-    border: 1.5px solid rgba(241,196,15,.35) !important;
-    background: rgba(8,7,5,.62) !important;
-  }
-
-  /* topo 3: cartão vertical, empilhado (posição / nome / pontos) */
-  #rankingList .rank-row:nth-of-type(-n+3) {
-    grid-template-columns: 1fr !important;
-    justify-items: center !important;
-    text-align: center !important;
-    align-content: start !important;
-    gap: 4px !important;
-    padding: 10px 4px !important;
-  }
-  #rankingList .rank-row:nth-of-type(-n+3) .who { min-width: 0 !important; width: 100% !important; }
-  #rankingList .rank-row:nth-of-type(-n+3) .name {
-    font-size: .7rem !important;
-    line-height: 1.15 !important;
-    text-align: center !important;
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    width: 100% !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
-  /* nos 3 primeiros, a descrição (álbum, modo, %) fica de fora — só no cartão do jogador, ao tocar */
-  #rankingList .rank-row:nth-of-type(-n+3) .meta { display: none !important; }
-  #rankingList .rank-row:nth-of-type(-n+3) .score {
-    text-align: center !important;
-    font-size: .92rem !important;
-  }
-
-  /* 2º lugar — prata */
-  #rankingList .rank-row:nth-of-type(2) {
-    border-color: rgba(192,192,192,.55) !important;
-    background: linear-gradient(180deg, rgba(192,192,192,.12), rgba(8,7,5,.7)) !important;
-  }
-  #rankingList .rank-row:nth-of-type(2) .pos { color: #c0c0c0 !important; font-size: 1.3rem !important; }
-
-  /* 1º lugar — ouro, cartão maior, com coroa */
-  #rankingList .rank-row:nth-of-type(1) {
-    border-width: 2px !important;
-    border-color: var(--yellow) !important;
-    background: linear-gradient(180deg, rgba(241,196,15,.22), rgba(8,7,5,.75)) !important;
-    padding-top: 20px !important;
-    box-shadow: 0 0 24px rgba(241,196,15,.28) !important;
-  }
-  #rankingList .rank-row:nth-of-type(1) .pos {
-    font-size: 1.7rem !important;
-  }
-  #rankingList .rank-row:nth-of-type(1) .pos::before {
-    content: '👑';
-    display: block;
-    font-size: 1rem;
-    line-height: 1;
-    margin-bottom: 2px;
-  }
-  #rankingList .rank-row:nth-of-type(1) .name { font-size: .84rem !important; font-weight: 1000 !important; }
-  #rankingList .rank-row:nth-of-type(1) .score { font-size: 1.05rem !important; }
-
-  /* 3º lugar — bronze */
-  #rankingList .rank-row:nth-of-type(3) {
-    border-color: rgba(205,127,50,.55) !important;
-    background: linear-gradient(180deg, rgba(205,127,50,.14), rgba(8,7,5,.7)) !important;
-  }
-  #rankingList .rank-row:nth-of-type(3) .pos { color: #cd7f32 !important; font-size: 1.3rem !important; }
-
-  /* 4º em diante: volta ao layout horizontal, só com o canto cortado */
-  #rankingList .rank-row:nth-of-type(n+4) {
-    grid-template-columns: 48px minmax(0,1fr) auto !important;
-  }
-
-  /* pequeno respiro entre o pódio e a lista de baixo */
-  #rankingList .rank-row:nth-of-type(4) { margin-top: 6px !important; }
-}
-</style>
 </body>
 </html>
