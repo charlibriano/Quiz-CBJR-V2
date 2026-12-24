@@ -6202,6 +6202,9 @@ body.tela-pergunta .answer-btn {
 
       const tokens = tokenizeHtmlBreaks(text);
       let i = 0;
+      // Só a pergunta mais recente pode escrever: cancela a anterior, se ainda
+      // estava sendo digitada. Sem isso as duas se misturavam letra por letra.
+      clearTimeout(typeQuestion._timer);
 
       requestAnimationFrame(() => {
         els.questionText.classList.add('show');
@@ -6209,9 +6212,9 @@ body.tela-pergunta .answer-btn {
 
       function tick() {
         if (i >= tokens.length) return;
-        els.questionText.innerHTML += tokens[i];
         i++;
-        setTimeout(tick, CONFIG.typeSpeed);
+        els.questionText.innerHTML = tokens.slice(0, i).join(''); // reescreve do começo: nunca soma em cima de outro texto
+        typeQuestion._timer = setTimeout(tick, CONFIG.typeSpeed);
       }
 
       tick();
@@ -6671,7 +6674,9 @@ body.tela-pergunta .answer-btn {
       // Conquista "Pula a Faixa": usou o power-up Pular pela primeira vez
       unlockAchievement('used_skip');
 
+      const pulada = getCurrentQuestion();
       setTimeout(() => {
+        if (getCurrentQuestion() !== pulada) return; // a pergunta já mudou (toque duplo ou nível retomado da nuvem)
         state.currentQuestionIndex++;
         if (trialFinished()) return;
         if (state.currentQuestionIndex >= state.currentQuestions.length) {
@@ -10657,10 +10662,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .question-text, .feedback-box {
   flex: 1 1 0; overflow-wrap: break-word; min-height: 132px; max-height: 320px; position: relative; order: 1; margin: 14px 0 0; padding: 22px 20px 16px;
   background: var(--papel); color: #14110b; transform: rotate(-1deg);
-  font-family: Elektrix, sans-serif; font-weight: 400; font-size: clamp(1.75rem, 8.4vw, 2.3rem); line-height: 1.08;
+  font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: clamp(1.8rem, 8.6vw, 2.35rem); line-height: 1.14;
 }
 .question-text.q-long { font-size: clamp(1.55rem, 7.2vw, 2rem); }
-.question-text.q-very-long { font-size: clamp(1.32rem, 6vw, 1.65rem); }
+.question-text.q-very-long { font-size: clamp(1.4rem, 6.6vw, 1.8rem); }
 .question-text br { display: none; }
 .question-text::before, .feedback-box::before { content: ""; position: absolute; left: calc(50% - 48px); top: -12px; width: 96px; height: 25px; background: #1d1a14; transform: rotate(2.5deg); }
 .answers-grid { flex: none; order: 3; display: flex; flex-direction: column; gap: 8px; }
