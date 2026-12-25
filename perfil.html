@@ -19,7 +19,7 @@
   <link rel="apple-touch-icon" href="https://charlibriano.github.io/Quiz-CBJR-V2/cbjr.png" />
 
 <title>Meu Perfil CBJR</title>
-<style>
+<style media="(min-width: 821px)">
 @font-face{font-family:Elektrix;src:url('https://raw.githubusercontent.com/charlibriano/Quiz-CBJR-V2/main/Elektrix-Bold.woff2') format('woff2'),url('https://raw.githubusercontent.com/charlibriano/Quiz-CBJR-V2/main/Elektrix-Bold.woff') format('woff'),url('https://cdn.jsdelivr.net/gh/charlibriano/Quiz-CBJR-V2/Elektrix%20Bold.ttf') format('truetype');font-display:swap}
 :root{--yellow:#f1c40f;--green:#1ed760;--red:#ff3b30;--blue:#3498db;--purple:#9b59b6;--white:#fff;--muted:rgba(255,255,255,.68);--panel:rgba(7,7,7,.78);--line:rgba(241,196,15,.32)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,Arial,Helvetica,sans-serif;color:var(--white);background:#000;overflow-x:hidden}
@@ -82,12 +82,15 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
     gtag('js', new Date());
     gtag('config', 'G-1JCN94Y3P0');
   </script>
+<link rel="preload" href="./Elektrix-Bold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./show.css" />
+<link rel="stylesheet" href="./show-jogos.css" />
 </head>
 <body>
 <div class="page">
   <header class="topbar">
-    <a class="btn" href="index.html?skipIntro=true">← Menu</a>
-    <div class="brand">Meu Perfil CBJR</div>
+    <a class="tp-voltar so-celular" href="index.html?skipIntro=true" aria-label="Voltar ao início"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M17 4 8 13l9 9"/></svg></a><a class="btn" href="index.html?skipIntro=true">← Menu</a>
+    <div class="brand"><span class="so-pc">Meu Perfil CBJR</span><span class="so-celular">Perfil</span></div>
     <a class="btn" href="conquistas.html">Conquistas</a>
   </header>
 
@@ -106,7 +109,14 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
     </div>
   </section>
 
-  <section class="grid">
+  <nav class="pf-abas so-celular" aria-label="Partes do perfil">
+    <button type="button" data-aba="evolucao" aria-pressed="true">Evolução</button>
+    <button type="button" data-aba="missoes" aria-pressed="false">Missões</button>
+    <button type="button" data-aba="medalhas" aria-pressed="false">Medalhas</button>
+    <button type="button" data-aba="conta" aria-pressed="false">Conta</button>
+  </nav>
+  <main class="pf-rolagem">
+  <section class="grid" data-parte="evolucao">
     <div class="card"><small>Ranking</small><strong id="statRanking">#--</strong></div>
     <div class="card"><small>XP Total</small><strong id="statXP">0 XP</strong></div>
     <div class="card"><small>Rádio CBJR</small><strong id="statRadio">0/13</strong></div>
@@ -117,7 +127,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
     <div class="card"><small>Próximo nível</small><strong id="statNextLevel">--</strong></div>
   </section>
 
-  <section class="section">
+  <section class="section" data-parte="evolucao">
     <div class="section-head"><h2>Progressão</h2><span id="xpLine" class="muted">0 / 0 XP</span></div>
     <div class="bar-shell"><div id="xpBar" class="bar-fill"></div></div>
     <p id="xpNote" class="muted">Carregando sua evolução...</p>
@@ -128,29 +138,29 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-parte="medalhas">
     <div class="section-head"><h2>Medalhas especiais</h2><strong id="medalsStatus" style="color:var(--yellow)">0/0 liberadas</strong></div>
     <div class="medal-grid" id="medalsGrid"></div>
     <p class="muted">As medalhas aparecem no seu perfil conforme você evolui no Quiz, Rádio, Letras e Ranking.</p>
   </section>
 
-  <section class="section">
+  <section class="section" data-parte="missoes">
     <div class="section-head"><h2>Missões do dia</h2><strong id="missionsStatus" style="color:var(--yellow)">0/3 concluídas</strong></div>
     <div class="missions" id="missionsList"></div>
     <p class="muted">Recompensa ao concluir todas: <strong style="color:var(--green)">+200 XP</strong></p>
   </section>
 
-  <section class="section">
+  <section class="section" data-parte="missoes">
     <div class="section-head"><h2>Próximo desbloqueio</h2></div>
     <div class="objective"><strong id="objectiveTitle">Continue evoluindo</strong><span id="objectiveText" class="muted">Jogue para liberar novas conquistas.</span></div>
   </section>
 
-  <section class="section">
+  <section class="section" data-parte="medalhas">
     <div class="section-head"><h2>Últimas conquistas</h2><a class="btn" href="conquistas.html">Ver coleção</a></div>
     <div class="ach-list" id="recentAchievements"></div>
   </section>
 
-  <section class="section">
+  <section class="section" data-parte="conta">
     <div class="section-head"><h2>Atalhos</h2></div>
     <div class="actions">
       <a class="btn" href="quiz.html">🎮 Jogar Quiz</a>
@@ -161,7 +171,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
     </div>
   </section>
 
-  <section class="reset-section" id="resetSection" style="display:none">
+  <section class="reset-section" data-parte="conta" id="resetSection" style="display:none">
     <div class="section-head">
       <h2>⚠️ Reiniciar Progresso</h2>
       <p class="muted" style="font-size:.82rem;font-weight:900;margin:0">Escolha o que deseja zerar</p>
@@ -169,7 +179,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
     <button class="reset-open-btn" type="button" id="resetOpenBtn">🗑️ Reiniciar progresso</button>
   </section>
 
-  <section class="reset-section" id="adminCleanupSection" style="display:none;margin-top:14px;border-color:rgba(255,140,0,.35)">
+  <section class="reset-section" data-parte="conta" id="adminCleanupSection" style="display:none;margin-top:14px;border-color:rgba(255,140,0,.35)">
     <div class="section-head">
       <h2>🧹 Limpeza Admin</h2>
       <p class="muted" style="font-size:.82rem;font-weight:900;margin:0">Apaga do ranking online as pontuações antigas que não têm conta Google vinculada (testes de antes do login obrigatório). Ação permanente e afeta TODO o ranking, não só a sua conta.</p>
@@ -178,6 +188,15 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
     <p class="muted" style="font-size:.82rem;font-weight:900;margin:14px 0 0">Apaga check-ins duplicados de "entrou na comunidade" no mural de atividades (mantém só o mais recente de cada pessoa). Afeta o mural inteiro, não só a sua conta.</p>
     <button class="reset-open-btn" type="button" id="adminCleanupActivityBtn" style="background:linear-gradient(90deg,#ff8c00,#e67300);margin-top:8px">🧹 Apagar check-ins duplicados</button>
   </section>
+
+  </main>
+  <nav class="nh-nav" aria-label="Navegação principal">
+    <a href="index.html?skipIntro=true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4Z"/></svg><span>Início</span></a>
+    <a href="ranking.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-7h6v7M9 20V5h6v15M15 20V10h6v10Z"/></svg><span>Ranking</span></a>
+    <a href="conquistas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 6 4-6"/><circle cx="12" cy="15" r="6"/></svg><span>Medalhas</span></a>
+    <a href="fans.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H11l-5 4v-4H3Z"/></svg><span>Galera</span></a>
+    <a href="perfil.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-8 16-8 16 0"/></svg><span>Perfil</span></a>
+  </nav>
 
 </div>
 
@@ -827,6 +846,112 @@ if (!PUBLIC_UID && !PUBLIC_NAME) {
     showToast('📊 Perfil atualizado com seu progresso CBJR.');
   });
 }
+</script>
+<style media="(min-width: 821px)">.pf-rolagem { display: contents; }</style>
+<style id="cbjr-perfil-celular" media="(max-width: 820px)">
+/* PERFIL NO CELULAR — credencial de acesso ao show em cima, o resto em abas. */
+body { background: var(--preto); color: var(--claro); }
+.page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.topbar { flex: none; position: relative; height: 52px; display: flex; align-items: center; justify-content: center; background: none; }
+.topbar .btn { display: none; }
+.tp-voltar { position: absolute; left: 6px; top: 2px; width: 48px; height: 48px; display: grid; place-items: center; color: inherit; }
+.brand { font-family: Elektrix, sans-serif; font-weight: 400; font-size: 1.75rem; color: inherit; }
+
+/* credencial */
+.profile-hero { flex: none; position: relative; margin: 6px 20px 0; padding: 26px 16px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0 14px; background: var(--papel); color: #14110b; }
+.profile-hero::before { content: ""; position: absolute; left: 50%; top: 9px; width: 56px; height: 9px; margin-left: -28px; border-radius: 5px; background: var(--preto); }
+.avatar, .avatar-fallback { width: 92px; height: 92px; display: grid; place-items: center; object-fit: cover; background: #14110b; color: var(--ouro); font-size: 2.1rem; font-weight: 700; }
+.profile-hero h1 { margin: 0; font-family: Elektrix, sans-serif; font-weight: 400; font-size: clamp(1.5rem, 7.6vw, 2.2rem); line-height: .98; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#profileEmail { margin: 3px 0 0; font-size: 1.05rem; color: #5d543f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-badge { margin-top: 4px; gap: 6px; font-size: 1.15rem; }
+.medal-showcase { display: none; }
+.level-card { grid-column: 1 / -1; margin-top: 12px; padding: 7px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; background: var(--ouro); }
+.level-card small { display: none; }
+.level-card strong { flex: none; font-size: 1.25rem; }
+.level-card p { margin: 0; color: #14110b; font-size: 1.02rem; text-align: right; line-height: 1.05; }
+
+.pf-abas { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); margin: 14px 20px 0; border: 2px solid var(--papel); }
+.pf-abas button { height: 44px; padding: 0; border: 0; background: none; font-size: 1.15rem; font-weight: 700; }
+.pf-abas button[aria-pressed="true"] { background: var(--papel); color: #14110b; }
+body[data-publico] .pf-abas { grid-template-columns: 1fr 1fr; }
+body[data-publico] .pf-abas :is([data-aba="missoes"], [data-aba="conta"]) { display: none; }
+.pf-rolagem { flex: 1; min-height: 0; overflow: hidden auto; padding: 12px 20px 14px; display: flex; flex-direction: column; gap: 16px; } .pf-rolagem > * { flex: none; }
+body:not([data-aba]) [data-parte]:not([data-parte="evolucao"]), body[data-aba="evolucao"] [data-parte]:not([data-parte="evolucao"]), body[data-aba="missoes"] [data-parte]:not([data-parte="missoes"]), body[data-aba="medalhas"] [data-parte]:not([data-parte="medalhas"]), body[data-aba="conta"] [data-parte]:not([data-parte="conta"]) { display: none !important; }
+
+.muted { color: var(--areia); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+.card { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid #3a3428; font-size: 1.12rem; }
+.card small { flex: none; font-size: 1.12rem; color: var(--areia); }
+.card strong { text-align: right; line-height: 1.05; }
+.card:first-child strong { color: var(--ouro); }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.section-head h2 { margin: 0; font-family: Elektrix, sans-serif; font-weight: 400; font-size: 1.6rem; line-height: 1; }
+.section-head :is(strong, .muted) { font-size: 1.1rem; }
+.section > p { margin: 8px 0 0; font-size: 1.1rem; }
+#xpNote { display: none; }
+.bar-shell { height: 8px; background: #3a3428; } .bar-fill { height: 100%; background: var(--ouro); }
+.progress-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.progress-item span { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 1.1rem; }
+
+.mission { display: block; padding: 10px 0; border-bottom: 1px solid #3a3428; text-decoration: none; }
+.mission-title { display: flex; gap: 10px; font-size: 1.28rem; font-weight: 700; }
+.mission.done .mission-title { color: var(--ouro); }
+.mission p { margin: 2px 0 0; font-size: 1.1rem; color: var(--areia); }
+.check { width: 18px; }
+.objective { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; background: var(--papel); color: #14110b; }
+.objective strong { font-size: 1.28rem; } .objective .muted { font-size: 1.12rem; color: #5d543f; }
+
+.medal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.medal { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-content: start; gap: 2px 8px; padding: 8px 0; border-bottom: 1px solid #3a3428; }
+.medal-icon { font-size: 1.3rem; font-weight: 700; text-align: center; }
+.medal-title { font-size: 1.2rem; font-weight: 700; line-height: 1.1; }
+.medal.unlocked .medal-title { color: var(--ouro); }
+.medal.locked .medal-icon { opacity: .6; }
+.medal-desc { margin: 1px 0 0; font-size: 1.02rem; line-height: 1.12; color: var(--areia); }
+.medal-meta { grid-column: 2; display: flex; gap: 10px; font-size: 1.02rem; }
+.rarity { color: var(--areia); } .medal-xp { font-weight: 700; }
+.ach-list { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 1.15rem; }
+.section-head .btn { font-size: 1.1rem; font-weight: 700; color: var(--ouro); }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions .btn, .reset-open-btn { min-height: 50px; padding: 0 12px; display: flex; align-items: center; justify-content: center; border: 2px solid #5d543f; background: #14120d; color: var(--claro); font-size: 1.18rem; font-weight: 700; text-decoration: none; }
+#logoutBtn { grid-column: 1 / -1; }
+.reset-section { margin-top: 0 !important; }
+.reset-section .section-head { display: block; } .reset-section .section-head p { margin-top: 5px !important; }
+.reset-section .muted { font-size: 1.1rem !important; font-weight: 500 !important; line-height: 1.2; }
+.reset-open-btn { width: 100%; background: none !important; border-color: var(--erro) !important; color: #ff9a80; }
+
+/* janela de reiniciar */
+.reset-modal-bg { position: fixed; inset: 0; z-index: 110; display: none; overflow-y: auto; background: var(--papel); }
+.reset-modal-bg.open { display: block; }
+.reset-modal { min-height: 100%; padding: 22px 20px; display: flex; flex-direction: column; background: var(--papel); color: #14110b; }
+.reset-modal h3 { margin: 0; font-family: Elektrix, sans-serif; font-weight: 400; font-size: 2.1rem; line-height: 1; }
+.reset-modal > p { margin: 6px 0 0 !important; font-size: 1.2rem !important; font-weight: 500 !important; color: #5d543f !important; }
+.reset-select-all { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font-size: 1.12rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.reset-check-item { display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 12px; min-height: 60px; padding: 7px 0; border-top: 1px solid #b8a981; }
+.reset-check-item input { width: 24px; height: 24px; margin: 0; accent-color: #b3261e; }
+.reset-check-label strong { display: block; font-size: 1.25rem; } .reset-check-label span { font-size: 1.08rem; color: #5d543f; }
+.reset-warning { margin: 10px 0 16px; padding: 10px 0; border-block: 2px solid #b3261e; font-size: 1.08rem; } .reset-warning strong { display: block; color: #b3261e; }
+.reset-modal-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.reset-modal-actions button { min-height: 54px; border: 2px solid #14110b; background: none; font-size: 1.25rem; font-weight: 700; }
+.reset-modal-actions .reset-confirm-btn { border-color: #b3261e; background: #b3261e; color: #fff; }
+.reset-modal-actions .reset-confirm-btn:disabled { border-color: #cbbd98; background: #cbbd98; color: #5d543f; }
+.toast { position: fixed; left: 20px; right: 20px; top: 10px; z-index: 200; padding: 10px 16px; background: var(--papel); color: #14110b; box-shadow: 0 8px 24px rgba(0,0,0,.6); font-size: 1.15rem; font-weight: 500; text-align: center; opacity: 0; pointer-events: none; transform: translateY(-16px); transition: .2s ease; }
+.toast.show { opacity: 1; transform: none; } .toast span { color: #5d543f !important; }
+@media (max-height: 620px) { .profile-hero { padding: 22px 14px 10px; grid-template-columns: 72px minmax(0, 1fr); } .avatar, .avatar-fallback { width: 72px; height: 72px; } .level-card { margin-top: 8px; } .pf-abas { margin-top: 10px; } }
+</style>
+<script id="cbjr-perfil-celular-script">
+/* Abas do perfil no celular. */
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get('uid') || q.get('name')) document.body.dataset.publico = '';
+  const abas = document.querySelectorAll('.pf-abas button');
+  abas.forEach(b => b.addEventListener('click', () => {
+    document.body.dataset.aba = b.dataset.aba;
+    abas.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelector('.pf-rolagem').scrollTop = 0;
+  }));
+})();
 </script>
 </body>
 </html>

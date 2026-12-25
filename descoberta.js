@@ -140,11 +140,17 @@
       }
       @keyframes cbjrDescIn{to{transform:translateX(0) scale(1);opacity:1}}
       @keyframes cbjrDescOut{to{transform:translateX(-120%) scale(.98);opacity:0}}
-      @media(max-width:620px){
-        .cbjr-descoberta-toast{left:10px;bottom:76px;grid-template-columns:44px 1fr;padding:10px}
-        .cbjr-descoberta-icon{width:44px;height:44px;font-size:1.4rem}
-        .cbjr-descoberta-xp{grid-column:2;justify-self:start;padding:5px 9px}
+      /* celular: mesmo aviso em papel das outras telas, no alto e sem cobrir botões */
+      @media(max-width:820px){
+        .cbjr-descoberta-toast{left:10px;right:10px;top:10px;bottom:auto;width:auto;grid-template-columns:40px 1fr auto;gap:10px;padding:8px 12px;border:0;border-radius:0;background:#ece2cb;color:#14110b;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:none;-webkit-backdrop-filter:none;transform:translateY(-140%);animation:cbjrDescDesce .3s ease-out forwards,cbjrDescSobe .3s ease-in forwards 4.9s}
+        .cbjr-descoberta-icon{width:40px;height:40px;border-radius:0;background:none;box-shadow:none;font-size:1.8rem}
+        .cbjr-descoberta-kicker{display:none}
+        .cbjr-descoberta-title{color:#14110b;font-weight:700;font-size:1.25rem;line-height:1.05}
+        .cbjr-descoberta-sub{color:#5d543f;font-weight:500;font-size:1.02rem}
+        .cbjr-descoberta-xp{padding:0;border:0;background:none;color:#14110b;font-weight:700;font-size:1.15rem}
       }
+      @keyframes cbjrDescDesce{to{transform:none;opacity:1}}
+      @keyframes cbjrDescSobe{to{transform:translateY(-140%);opacity:0}}
       @media (prefers-reduced-motion: reduce){
         .cbjr-descoberta-toast{animation:none;transform:none;opacity:1}
       }
