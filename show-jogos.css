@@ -1,0 +1,66 @@
+/* Base comum de Rádio e Letras no celular (até 820px). No computador nada daqui vale. */
+@media (min-width: 821px) { .so-celular { display: none !important; } }
+@media (max-width: 820px) {
+  .so-pc { display: none !important; }
+  :root { --ouro: #f2b705; --preto: #0b0a08; --papel: #ece2cb; --claro: #f3ead6; --areia: #c9bfa8; --erro: #d4412f; --yellow: #f2b705; --fonte: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--cd, #f0a63c); color: var(--cd-letra, #0b0a08); font-family: var(--fonte); font-weight: 500; line-height: 1.2; transition: background-color .35s ease; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: inherit; }
+  .hidden, #cbjrAuthProfile, .letras-dots, .cbjr-carousel-dots { display: none !important; }
+
+  /* carrossel de CDs */
+  .album-grid { display: flex; align-items: center; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50% - var(--capa) / 2); --capa: min(80vw, calc(100dvh - 400px), 420px); }
+  .album-grid::-webkit-scrollbar { display: none; }
+  .album-grid > * { flex: none; width: var(--capa); padding: 0; border: 0; background: none; text-align: left; scroll-snap-align: center; transform: scale(.88); transition: transform .25s ease; position: relative; min-height: calc(var(--capa) + 104px); }
+  .album-grid > .no-centro { transform: none; }
+  .album-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .album-grid .locked img { filter: grayscale(1) brightness(.4); }
+  .album-grid .nome-cd { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 14px 0 4px; font-family: Elektrix, sans-serif; font-weight: 400; font-size: clamp(1.5rem, 7vw, 2.2rem); line-height: 1.04; }
+  .album-grid .info-cd { display: block; font-size: 1.2rem; font-weight: 700; }
+
+  .album-badge, .lock-icon { display: none; }
+  .album-badge.new { display: block; position: absolute; z-index: 1; left: -8px; top: 12px; padding: 2px 12px; background: var(--ouro); color: var(--preto); font-size: 1.2rem; font-weight: 700; transform: rotate(-2deg); }
+
+  /* botões */
+  .bt-ouro, .primary, .primary-button, .charlibriano-start-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 60px !important; margin: 0; padding: 6px 18px !important; border: 0; border-radius: 0; background: var(--ouro); color: var(--preto); font-family: Elektrix, sans-serif; font-weight: 400; font-size: 1.55rem !important; line-height: 1.05; text-align: center; }
+  .bt-ouro:disabled { background: #3a3428; color: var(--areia); font-family: var(--fonte); font-weight: 700; font-size: 1.25rem !important; }
+  .secondary, .ghost-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px !important; margin: 0; padding: 4px 18px !important; border: 2px solid #5d543f !important; border-radius: 0 !important; background: #14120d !important; color: var(--claro) !important; font-family: var(--fonte) !important; font-weight: 700 !important; font-size: 1.25rem; text-decoration: none; }
+  .barra { height: 8px; background: #3a3428; } .barra > * { display: block; height: 100%; background: var(--ouro); }
+
+  /* respostas */
+  .respostas { display: flex; flex-direction: column; gap: 8px; }
+  .respostas > button { min-height: 54px; padding: 6px 18px; display: flex; align-items: center; text-align: left; border: 2px solid #5d543f; border-radius: 0; background: #14120d; color: #fff; font-size: 1.35rem; font-weight: 700; line-height: 1.08; }
+  .respostas > button:active:not(:disabled) { border-color: var(--ouro); }
+  .respostas > button.correct { background: var(--ouro); border-color: var(--ouro); color: var(--preto); }
+  .respostas > button:is(.wrong, .incorrect) { background: var(--erro); border-color: var(--erro); }
+  @media (min-height: 760px) { .respostas { gap: 10px; } .respostas > button { min-height: 62px; } }
+  @media (max-height: 650px) { .respostas { gap: 6px; } .respostas > button { min-height: 47px; font-size: 1.22rem; } }
+
+  /* Modo Charlibriano: convite, faixa e fim */
+  #charlibrianoRadioModal { padding: 0 !important; background: #4d0f0a !important; overflow-y: auto; }
+  .charlibriano-entry, .charlibriano-gameover { width: 100% !important; max-width: 560px !important; margin: auto; padding: 24px 20px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--claro); display: flex; flex-direction: column; gap: 14px; }
+  .charlibriano-badge { font-size: 1.15rem; font-weight: 700; color: #f1c9a8; }
+  .charlibriano-title, .charlibriano-gameover h2 { margin: 0; font-family: Elektrix, sans-serif; font-weight: 400; font-size: clamp(2.8rem, 15vw, 4.2rem); line-height: .94; color: var(--ouro); }
+  .charlibriano-sub, .charlibriano-gameover p { margin: 0; font-size: 1.3rem; font-weight: 500 !important; color: var(--claro) !important; }
+  .charlibriano-rule { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid #a5463a; font-size: 1.2rem; }
+  .charlibriano-rule strong { flex: none; min-width: 92px; } .rule-icon, .charlibriano-gameover-icon { display: none; }
+  .charlibriano-gameover-record { font-size: 1.3rem; font-weight: 700; color: var(--ouro); }
+  #charlibrianoRadioSkipBtn { min-height: 52px !important; border: 2px solid #a5463a !important; border-radius: 0 !important; background: none !important; color: var(--claro) !important; font-size: 1.2rem !important; font-weight: 700 !important; }
+  .charlibriano-gameover > div[style*="font-size:.78rem"] { font-size: 1.2rem !important; font-weight: 500 !important; color: var(--areia) !important; }
+  .charlibriano-gameover-stats { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid currentColor; }
+  .charlibriano-stat { padding: 10px 0; } .cs-val { font-family: Elektrix, sans-serif; font-size: 2.2rem; line-height: 1; color: var(--ouro); } .cs-label { font-size: 1.1rem; }
+  .charlibriano-gameover-actions { display: flex; flex-direction: column; gap: 10px; }
+  .charlibriano-hud { position: fixed; left: 0; right: 0; top: 0; z-index: 40; height: 30px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; background: #7e1c18; color: #fff; font-size: 1.05rem; font-weight: 700; }
+  .charlibriano-hud > div:nth-child(2) { display: none; } .charlibriano-hud-zero { display: none; }
+
+  /* conquista: aviso no alto, nunca em cima dos botões */
+  .cbjr-achievement-stack { position: fixed; left: 10px; right: 10px; top: 10px; z-index: 99999; pointer-events: none; }
+  .cbjr-achievement-popup { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px; background: var(--papel); color: #14110b; box-shadow: 0 8px 24px rgba(0,0,0,.5); animation: avisoDesce .3s ease-out both, avisoSobe .3s ease-in 4.9s forwards; }
+  .cbjr-ach-icon { font-size: 1.8rem; text-align: center; } .cbjr-ach-desc { display: none; }
+  .cbjr-ach-kicker { font-size: .98rem; color: #6b5a2a; } .cbjr-ach-title { font-size: 1.3rem; font-weight: 700; line-height: 1.05; } .cbjr-ach-xp { font-size: 1.15rem; font-weight: 700; }
+  @keyframes avisoDesce { from { transform: translateY(-140%); } } @keyframes avisoSobe { to { transform: translateY(-140%); } }
+  :is(button, a):focus-visible { outline: 3px solid var(--claro); outline-offset: -3px; }
+  @media (prefers-reduced-motion: reduce) { body, .album-grid > * { transition: none; } .cbjr-achievement-popup { animation: none; } }
+}
