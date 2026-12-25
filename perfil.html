@@ -274,6 +274,7 @@ function countObjectKeys(v){const o=safeJson(v||'{}',{});return o&&typeof o==='o
 function percentOf(v,t){return Math.max(0,Math.min(100,Math.round((Number(v||0)/t)*100)))}
 function setText(id,v){const e=$(id);if(e)e.textContent=v}
 function setBar(id,p){const e=$(id);if(e)e.style.width=`${Math.max(0,Math.min(100,p))}%`}
+function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
 function initials(n,e){const s=String(n||e||'CB').trim().split(/\s+/);return ((s[0]?.[0]||'C')+(s[1]?.[0]||'B')).toUpperCase()}
 function readLocalProgress(){const data={};PROGRESS_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});return data}
 function mergeObjectString(l,r){return JSON.stringify({...safeJson(r||'{}',{}),...safeJson(l||'{}',{})})}
@@ -318,7 +319,7 @@ function renderShowcase(p,rank){
 }
 function renderMedals(p,rank){const medals=getMedals(p,rank);const unlocked=medals.filter(m=>m.unlocked).length;setText('medalsStatus',`${unlocked}/${medals.length} liberadas`);const grid=$('medalsGrid');if(!grid)return;grid.innerHTML=medals.map(m=>`<article class="medal ${m.unlocked?'unlocked':'locked'}" title="${m.unlocked?'Liberada':'Bloqueada'} • +${m.xp} XP"><div class="medal-icon">${m.unlocked?m.icon:'🔒'}</div><div><div class="medal-title">${m.title}</div><p class="medal-desc">${m.desc}</p></div><div class="medal-meta"><span class="rarity ${m.rarity}">${rarityLabel(m.rarity)}</span><span class="medal-xp">+${m.xp} XP</span></div></article>`).join('')}
 
-function renderUser(user){$('profileAvatar').innerHTML=user.photoURL?`<img class="avatar" src="${user.photoURL}" alt="Foto de ${user.displayName||'usuário'}">`:`<div class="avatar-fallback">${initials(user.displayName,user.email)}</div>`;setText('profileName',user.displayName||'Fã CBJR');setText('profileEmail',user.email||'Conta Google conectada')}
+function renderUser(user){$('profileAvatar').innerHTML=user.photoURL?`<img class="avatar" src="${esc(user.photoURL)}" alt="Foto de ${esc(user.displayName||'usuário')}">`:`<div class="avatar-fallback">${esc(initials(user.displayName,user.email))}</div>`;setText('profileName',user.displayName||'Fã CBJR');setText('profileEmail',user.email||'Conta Google conectada')}
 function render(user,rank='#--'){
   const p=progress(user);
   setText('profileLevel',p.level.name);
@@ -388,8 +389,8 @@ async function loadPublicProfile(uid) {
     const email = userData.email || '';
 
     $('profileAvatar').innerHTML = photo
-      ? `<img class="avatar" src="${photo}" alt="${name}">`
-      : `<div class="avatar-fallback">${initials(name, email)}</div>`;
+      ? `<img class="avatar" src="${esc(photo)}" alt="${esc(name)}">`
+      : `<div class="avatar-fallback">${esc(initials(name, email))}</div>`;
     setText('profileName', name);
     setText('profileEmail', 'Fã do Charlie Brown Jr.');
 
@@ -469,7 +470,7 @@ if(PUBLIC_UID) {
   document.title = `${PUBLIC_NAME} — Perfil CBJR`;
   const logoutBtn = $('logoutBtn');
   if(logoutBtn) logoutBtn.style.display = 'none';
-  $('profileAvatar').innerHTML = `<div class="avatar-fallback">${initials(PUBLIC_NAME,'')}</div>`;
+  $('profileAvatar').innerHTML = `<div class="avatar-fallback">${esc(initials(PUBLIC_NAME,''))}</div>`;
   setText('profileName', PUBLIC_NAME);
   setText('profileEmail', 'Fã do Charlie Brown Jr.');
   setText('statRanking', PUBLIC_RANK ? `#${PUBLIC_RANK}` : '--');

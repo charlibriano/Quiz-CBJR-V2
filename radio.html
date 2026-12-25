@@ -5094,7 +5094,7 @@ function renderOnlineMiniList(list) {
     return;
   }
   box.innerHTML = list.slice(0, 3).map((item, index) => `
-    <div><span>${index + 1}. ${item.name}</span><b>${item.score} pts</b></div>
+    <div><span>${index + 1}. ${String(item.name).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)}</span><b>${item.score} pts</b></div>
   `).join('');
 }
 

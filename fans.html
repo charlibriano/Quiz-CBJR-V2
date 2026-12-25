@@ -705,7 +705,7 @@ async function publishPost(e){
   const name=cleanText($('#fanName').value,32),city=cleanText($('#fanCity').value,42),instagram=cleanText($('#fanInstagram').value,40).replace(/\s/g,''),photo=cleanText($('#fanPhoto').value,300),music=cleanText($('#fanMusic').value,60),message=cleanText($('#fanMessage').value,500);
   if(!name||!city||!music||message.length<5){showToast('Preencha nome, cidade, música e uma mensagem.');return;}
   $('#publishBtn').disabled=true;$('#formStatus').textContent='Publicando no mural...';
-  try{await addDoc(collection(db,COLLECTION),{uid:window.CBJR_AUTH_USER?.uid||'',email:window.CBJR_AUTH_USER?.email||'',googleName:window.CBJR_AUTH_USER?.displayName||'',googlePhoto:window.CBJR_AUTH_USER?.photoURL||'',name,city,instagram,photo:photo||window.CBJR_AUTH_USER?.photoURL||'',music,message,likes:0,replies:0,source:'cbjr-v2-fans',timestamp:Date.now(),createdAt:serverTimestamp()});saveLocal();$('#fanMessage').value='';$('#fanMusic').value='';$('#charCount').textContent='0';$('#formStatus').textContent='Mensagem publicada com sucesso.';showToast('Mensagem publicada na Comunidade CBJR!');closeModal();}
+  try{await addDoc(collection(db,COLLECTION),{uid:window.CBJR_AUTH_USER?.uid||'',googleName:window.CBJR_AUTH_USER?.displayName||'',googlePhoto:window.CBJR_AUTH_USER?.photoURL||'',name,city,instagram,photo:photo||window.CBJR_AUTH_USER?.photoURL||'',music,message,likes:0,replies:0,source:'cbjr-v2-fans',timestamp:Date.now(),createdAt:serverTimestamp()});saveLocal();$('#fanMessage').value='';$('#fanMusic').value='';$('#charCount').textContent='0';$('#formStatus').textContent='Mensagem publicada com sucesso.';showToast('Mensagem publicada na Comunidade CBJR!');closeModal();}
   catch(err){console.error(err);$('#formStatus').textContent='Falha ao publicar. Confira as regras do Firestore.';showToast('Erro ao publicar mensagem.');}
   finally{$('#publishBtn').disabled=false;}
 }
@@ -1405,6 +1405,12 @@ function escapeHtml(str) {
   return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
 }
 
+// O texto da atividade vem do banco: tudo vira texto comum, e só o negrito
+// (<strong>, usado nos nomes de CD e álbum) continua valendo.
+function textoAtividade(str) {
+  return escapeHtml(String(str ?? '').slice(0, 300)).replace(/&lt;strong&gt;(.*?)&lt;\/strong&gt;/g, '<strong>$1</strong>');
+}
+
 // ── Renderizar mural ─────────────────────────────────────
 let isFirstLoad = true;
 let latestTs = 0;
@@ -1426,7 +1432,7 @@ function renderActivity(activities) {
     const meta = ACTIVITY_META[a.type] || ACTIVITY_META.radio;
     const isNew = !isFirstLoad && a.ts > latestTs;
     const photoHtml = a.photo
-      ? `<img src="${escapeHtml(a.photo)}" alt="${escapeHtml(a.name)}" onerror="this.outerHTML='<span>${escapeHtml(initials(a.name))}</span>'">`
+      ? `<img src="${escapeHtml(a.photo)}" alt="${escapeHtml(a.name)}" data-iniciais="${escapeHtml(initials(a.name))}" onerror="const s=document.createElement('span');s.textContent=this.dataset.iniciais;this.replaceWith(s)">`
       : `<span>${escapeHtml(initials(a.name))}</span>`;
 
     return `
@@ -1434,7 +1440,7 @@ function renderActivity(activities) {
         <div class="activity-avatar">${photoHtml}</div>
         <div class="activity-body">
           <div class="activity-name">${escapeHtml(a.name)}</div>
-          <div class="activity-text">${a.text}</div>
+          <div class="activity-text">${textoAtividade(a.text)}</div>
           <div class="activity-time">${timeAgo(a.ts)}</div>
         </div>
         <span class="activity-icon">${meta.icon}</span>
